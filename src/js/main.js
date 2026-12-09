@@ -10,7 +10,7 @@
     2. Sticky Nav : en-tête fixe, section active, progression, barre mobile
     2 bis. Drop Down Menu « Expertises »
     3. Menu mobile plein écran
-    3 bis. Lyon de l'aube à la nuit (photos du hero)      [data-day]
+    3 bis. Date, moment de la journée et météo de Lyon   [data-day]
     4. Titres qui se dévoilent mot à mot   [data-split]
     5. Apparitions au défilement            [data-reveal]
     6. Mot qui change dans le hero          [data-rotator]
@@ -19,7 +19,7 @@
     9. Parallaxe des images                 [data-parallax]
    10. Compteurs                            [data-count]
    11. Onglets Vision / Engagements / Valeurs [data-tabs]
-   12. Expertises en défilement horizontal  [data-hscroll]
+   12. Expertises : cartes en cascade      .exp-card
    13. Arc Lyon ↔ Casablanca                [data-bridge]
    14. Ligne des étapes « Méthode »        [data-method]
    15. Frise du parcours                    [data-timeline]
@@ -70,7 +70,9 @@
       if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
       target.focus({ preventScroll: true });
     };
-    if (lenis) lenis.scrollTo(target, { offset: -70, onComplete: done });
+    // Si la page a bougé sans Lenis (touche Fin, saut direct…), on le recale d'abord sur la position réelle
+    if (lenis && Math.abs(lenis.animatedScroll - window.scrollY) > 2) lenis.scrollTo(window.scrollY, { immediate: true, force: true });
+    if (lenis) lenis.scrollTo(target, { duration: 1.4, onComplete: done }); // décalage = scroll-padding-top (70 px, hauteur de l'en-tête)
     else { target.scrollIntoView({ behavior: MOTION ? "smooth" : "auto" }); done(); }
     history.pushState(null, "", url.hash);
   });
@@ -155,47 +157,25 @@
     }
   });
 
-  /* ---------- 3 bis. LYON DE L'AUBE À LA NUIT ----------
-     Huit photos de Lyon (aube → nuit) se succèdent en fond du hero. Le défilement démarre
-     sur le moment réel de la journée à Lyon, avance toutes les 6 s, et peut être mis en pause
-     (obligatoire pour un contenu qui bouge seul plus de 5 s). Clic sur un moment = affichage direct. */
+  /* ---------- 3 bis. DATE, MOMENT DE LA JOURNÉE ET MÉTÉO DE LYON (ouverture) ----------
+     La photo du moment présent est choisie dans l'en-tête (partials.mjs, MOMENT_BOOT), pour tout le site.
+     Ici : date du jour, moment de la journée et météo (fonction Netlify /api/meteo, cache 15 min).
+     Si la météo n'est pas disponible, elle n'est simplement pas affichée. */
   const day = $("[data-day]");
   if (day) {
-    const slides = $$(".day-slide", day);
-    const ticks = $$("[data-day-go]", day);
-    const label = $("[data-day-label]", day), place = $("[data-day-place]", day);
-    const prog = $("[data-day-progress]", day);
-    const pauseBtn = $("[data-day-pause]", day);
-    // Libellés, lieux et heures de début : définis dans src/data/parcours.mjs (moments)
-    const names = ticks.map((t) => t.dataset.label);
-    const places = ticks.map((t) => t.dataset.place);
-    const starts = ticks.map((t) => +t.dataset.from);
-    let cur = 0, paused = !MOTION, timer = null;
-    const loadImg = (s) => { const im = $("img[data-src]", s); if (im) { im.srcset = im.dataset.srcset; im.src = im.dataset.src; im.removeAttribute("data-src"); } };
-    const show = (i) => {
-      cur = (i + slides.length) % slides.length;
-      loadImg(slides[cur]); loadImg(slides[(cur + 1) % slides.length]);
-      slides.forEach((s, k) => s.classList.toggle("is-on", k === cur));
-      ticks.forEach((t, k) => t.setAttribute("aria-pressed", k === cur));
-      label.textContent = names[cur]; place.textContent = places[cur];
-      if (prog) prog.style.width = `${(cur / (slides.length - 1)) * 100}%`;
-    };
-    const run = () => { clearInterval(timer); if (!paused) timer = setInterval(() => show(cur + 1), 6000); };
-    ticks.forEach((t, k) => t.addEventListener("click", () => { show(k); run(); }));
-    pauseBtn?.addEventListener("click", () => {
-      paused = !paused;
-      pauseBtn.setAttribute("aria-pressed", paused);
-      $("[data-day-pause-label]", day).textContent = paused ? "Reprendre le défilement des photos" : "Mettre en pause le défilement des photos";
-      run();
-    });
-    // Moment réel à Lyon (heure de Paris)
-    const parts = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", hour: "numeric", minute: "numeric", hour12: false }).formatToParts(new Date());
-    const h = +parts.find((p) => p.type === "hour").value + +parts.find((p) => p.type === "minute").value / 60;
-    let now = starts.length - 1;
-    starts.forEach((s, k) => { if (h >= s) now = k; });
-    if (h < starts[0]) now = starts.length - 1;
-    const start = () => { if (now !== 0) show(now); run(); };
-    if (document.readyState === "complete") start(); else addEventListener("load", start, { once: true });
+    const dateEl = $("[data-day-date]", day);
+    const momentEl = $("[data-day-moment]", day);
+    const date = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date());
+    dateEl.textContent = date.charAt(0).toUpperCase() + date.slice(1);
+    if (root.dataset.moment) momentEl.textContent = `${root.dataset.moment.charAt(0).toUpperCase()}${root.dataset.moment.slice(1)} à Lyon`;
+    fetch("/api/meteo", { headers: { Accept: "application/json" } })
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((m) => {
+        if (typeof m.temperature !== "number") return;
+        $("[data-day-temp]", day).textContent = `${m.temperature} °C${m.label ? `, ${m.label}` : ""}`;
+        $("[data-day-weather]", day).hidden = false;
+      })
+      .catch(() => {});
   }
 
   /* ---------- 4. TITRES MOT À MOT ---------- */
@@ -321,32 +301,9 @@
 
   initTabs();
 
-  /* ---------- 12. EXPERTISES EN DÉFILEMENT HORIZONTAL (ordinateur) ---------- */
-  const hs = $("[data-hscroll]");
-  if (hs) {
-    ScrollTrigger.matchMedia({
-      "(min-width: 961px)": () => {
-        const track = $("[data-hscroll-track]", hs);
-        const pin = $(".exp-pin", hs);
-        const dist = () => track.scrollWidth - innerWidth;
-        const tw = gsap.to(track, {
-          x: () => -dist(), ease: "none",
-          scrollTrigger: { trigger: pin, pin: true, scrub: 0.8, start: "top top", end: () => "+=" + dist(), invalidateOnRefresh: true, anticipatePin: 1 },
-        });
-        gsap.to($("[data-hscroll-bar]", hs), { scaleX: 1, ease: "none", scrollTrigger: { trigger: pin, start: "top top", end: () => "+=" + dist(), scrub: true } });
-        // Les cartes s'inclinent légèrement en entrant
-        $$(".exp-card", hs).forEach((card) => {
-          gsap.from(card, { rotate: 4, y: 60, opacity: 0.4, ease: "none", scrollTrigger: { trigger: card, containerAnimation: tw, start: "left 100%", end: "left 60%", scrub: true } });
-        });
-        // Clavier : quand une carte reçoit le focus, on fait défiler jusqu'à elle
-        $$(".exp-card a", hs).forEach((a, i) => a.addEventListener("focus", () => {
-          const st = tw.scrollTrigger;
-          const y = st.start + (st.end - st.start) * ((i + 1) / ($$(".exp-card", hs).length));
-          lenis ? lenis.scrollTo(y, { immediate: true }) : scrollTo(0, y);
-        }));
-      },
-    });
-  }
+  /* ---------- 12. EXPERTISES : les 4 cartes apparaissent en cascade ---------- */
+  const expCards = $$(".exp-card");
+  if (expCards.length) gsap.from(expCards, { y: 60, opacity: 0, rotate: 2, duration: 1, stagger: 0.12, ease: "power3.out", scrollTrigger: { trigger: ".exp-track", start: "top 80%", once: true } });
 
   /* ---------- 13. ARC LYON ↔ CASABLANCA ---------- */
   const bridge = $("[data-bridge]");

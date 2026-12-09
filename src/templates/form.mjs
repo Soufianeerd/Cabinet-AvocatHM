@@ -42,13 +42,13 @@ export function contactForm() {
     ${field("nom", "Nom et prénom", `<input id="f-nom" name="nom" autocomplete="name" required maxlength="120">`)}
     ${field("email", "E-mail", `<input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" required aria-describedby="email-hint">`, { hint: "Exemple : nom@domaine.fr" })}
   </div>
-  <div class="form-row">
+  <div class="form-row form-row-3">
     ${field("telephone", "Téléphone", `<input id="f-telephone" name="telephone" type="tel" inputmode="tel" autocomplete="tel">`, { req: false })}
     ${field("objet", "Objet", `<select id="f-objet" name="objet" required><option value="">Choisir…</option>${OBJETS.map((o) => `<option>${o}</option>`).join("")}</select>`)}
+    ${field("domaine", "Domaine", `<select id="f-domaine" name="domaine"><option value="">Choisir…</option>${DOMAINES.map((o) => `<option>${o}</option>`).join("")}</select>`, { req: false })}
   </div>
-  ${field("domaine", "Domaine concerné", `<select id="f-domaine" name="domaine"><option value="">Choisir…</option>${DOMAINES.map((o) => `<option>${o}</option>`).join("")}</select>`, { req: false })}
-  ${field("message", "Votre message", `<textarea id="f-message" name="message" rows="5" required maxlength="5000" aria-describedby="message-hint"></textarea>`, {
-    hint: "Quelques lignes suffisent : la situation, l'échéance éventuelle, ce que vous attendez (20 caractères minimum).",
+  ${field("message", "Votre message", `<textarea id="f-message" name="message" rows="3" required maxlength="5000" aria-describedby="message-hint"></textarea>`, {
+    hint: "La situation, l'échéance éventuelle, vos attentes (20 caractères minimum).",
   })}
   <div class="field field-check" data-field="consentement">
     <div class="check">
@@ -57,10 +57,12 @@ export function contactForm() {
     </div>
     <p class="err" id="consentement-err" hidden></p>
   </div>
-  <p class="form-warn">N'envoyez aucune pièce ni information sensible par ce formulaire.</p>
   <div class="sr-only" aria-live="polite" data-live></div>
   <p class="form-status" role="status" data-status></p>
-  <button class="btn btn-brass btn-submit" type="submit" data-magnetic><span data-submit-label>Envoyer ma demande</span><svg class="ico-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
+  <div class="form-foot">
+    <p class="form-warn">N'envoyez aucune pièce ni information sensible par ce formulaire.</p>
+    <button class="btn btn-brass btn-submit" type="submit" data-magnetic><span data-submit-label>Envoyer ma demande</span><svg class="ico-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
+  </div>
 </form>
 <div class="form-done" tabindex="-1" hidden data-done>
   <svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg>

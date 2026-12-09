@@ -61,29 +61,35 @@
 .faq-a p { padding-bottom: 1.3rem; color: var(--muted); max-width: 62ch; }
 
 /* ---------- Formulaire ---------- */
-.form { display: grid; gap: 1.3rem; }
-.form-head h3 { font-size: clamp(1.8rem, 1.4rem + 1vw, 2.3rem); margin-bottom: 0.4rem; }
+.form { display: grid; gap: 0.9rem; }
+.form-head h3 { font-size: clamp(1.6rem, 1.3rem + 0.8vw, 2rem); margin-bottom: 0.3rem; }
 .form-head p { font-size: 0.92rem; color: var(--muted); margin: 0; }
-.form-row { display: grid; gap: 1.3rem; grid-template-columns: 1fr 1fr; }
-@media (max-width: 640px) { .form-row { grid-template-columns: 1fr; } }
-.field label { display: block; font-weight: 600; font-size: 0.95rem; margin-bottom: 0.45rem; }
+.form-row { display: grid; gap: 0.9rem 1.1rem; grid-template-columns: 1fr 1fr; }
+.form-row-3 { grid-template-columns: 1fr 1fr 1fr; }
+.form-row > .field { min-width: 0; }
+@media (max-width: 1200px) { .form-row-3 { grid-template-columns: 1fr 1fr; } .form-row-3 > :last-child { grid-column: 1 / -1; } }
+@media (max-width: 640px) { .form-row, .form-row-3 { grid-template-columns: 1fr; } }
+.field label { display: block; font-weight: 600; font-size: 0.92rem; margin-bottom: 0.3rem; }
 .field .opt { font-weight: 400; color: var(--muted); }
 .field input, .field select, .field textarea {
-  width: 100%; min-height: 52px; padding: 0.8rem 1rem; border: 1px solid rgb(20 33 61 / 0.35); border-radius: var(--radius); background: #fff;
+  width: 100%; min-height: 46px; padding: 0.6rem 0.9rem; border: 1px solid rgb(20 33 61 / 0.35); border-radius: var(--radius); background: #fff;
   transition: border-color 0.3s, box-shadow 0.3s;
 }
-.field textarea { resize: vertical; min-height: 140px; }
+.field textarea { resize: vertical; min-height: 96px; }
 .field input:hover, .field select:hover, .field textarea:hover { border-color: var(--ink); }
 .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--royal); box-shadow: 0 0 0 4px rgb(30 58 138 / 0.14); outline: none; }
 .field [aria-invalid="true"] { border: 2px solid var(--error); }
-.hint { margin: 0.35rem 0 0; font-size: 0.86rem; color: var(--muted); }
+.hint { margin: 0.25rem 0 0; font-size: 0.82rem; color: var(--muted); }
 .err { margin: 0.4rem 0 0; font-size: 0.92rem; font-weight: 600; color: var(--error); display: flex; gap: 0.4rem; }
 .err::before { content: "!"; flex: none; display: grid; place-items: center; width: 1.2rem; height: 1.2rem; border-radius: 50%; background: var(--error); color: #fff; font-size: 0.75rem; margin-top: 0.15rem; }
 .check { display: flex; gap: 0.8rem; align-items: flex-start; }
 .check input { flex: none; width: 24px; height: 24px; margin-top: 0.15rem; accent-color: var(--royal); }
-.check label { font-weight: 400; font-size: 0.94rem; }
+.check label { font-weight: 400; font-size: 0.86rem; line-height: 1.45; }
 .check a { color: var(--royal); }
-.form-warn { font-size: 0.88rem; padding: 0.8rem 1rem; border-left: 3px solid var(--brass); background: var(--ivory-2); margin: 0; }
+.form-warn { font-size: 0.84rem; padding: 0.55rem 0.9rem; border-left: 3px solid var(--brass); background: var(--ivory-2); margin: 0; }
+.form-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.8rem 1.2rem; }
+.form-foot .form-warn { flex: 1 1 16rem; }
+.form-foot .btn-submit { flex: none; }
 .form-summary { border: 2px solid var(--error); border-radius: var(--radius); padding: 1rem 1.2rem; background: #fff; }
 .form-summary h4 { font-family: var(--sans); font-size: 1.02rem; font-weight: 700; color: var(--error); margin-bottom: 0.4rem; }
 .form-summary ul { list-style: disc; padding-left: 1.2rem; }

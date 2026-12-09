@@ -3,7 +3,7 @@
    ============================================================ */
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--header-h) + 1rem); }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 70px; /* = hauteur de l'en-tête fixe : une section visée arrive juste dessous */ }
 html:not(.lenis) { scroll-behavior: smooth; }
 body {
   margin: 0;

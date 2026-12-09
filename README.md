@@ -7,8 +7,10 @@ Site statique HTML / CSS / JavaScript, animé avec GSAP + ScrollTrigger et Lenis
 
 | Animation | Où | Code |
 |---|---|---|
-| **Lyon de l'aube à la nuit** | Fond de l'ouverture : 8 photos de Lyon (aube, matin, midi, après-midi, début de soirée, soirée, crépuscule, nuit). Démarre sur le moment réel à Lyon, avance toutes les 6 s, bouton pause, clic sur un moment | `main.js` partie 3 bis · photos `src/img/lyon-*.webp` · libellés `src/data/parcours.mjs` (`moments`) |
-| **Tilt Card** | Cartes expertises, méthode, honoraires, actualités : inclinaison 3D sous la souris + reflet lumineux | `main.js` partie 16 |
+| **Lyon au moment présent** | Une seule photo de Lyon pour tout le site (ouverture, fonds de sections, pied de page), choisie selon l'heure de Paris : aube (5 h), matin (8 h), midi (11 h), après-midi (14 h), début de soirée (17 h), soirée (19 h), crépuscule (20 h 30), nuit (22 h). Seule cette photo est téléchargée | `partials.mjs` (`MOMENT_BOOT`, `momentImg`) · horaires `src/data/parcours.mjs` (`moments`) · photos `src/img/lyon-*.webp` |
+| **Date, moment et météo** | Bas de l'ouverture : « Mercredi 9 décembre 2026 · Le midi à Lyon · 4 °C, couvert ». Météo via la fonction Netlify `/api/meteo` (Open-Meteo, cache 15 min) ; masquée si indisponible | `main.js` partie 3 bis · `netlify/functions/meteo.mjs` |
+| **Sections plein écran** | Sur ordinateur, chaque section occupe exactement l'écran sous l'en-tête (1366×768 à 1920×1080 testés) ; un clic dans le menu ou sur « Écrire au cabinet » l'amène juste sous l'en-tête | `05-home.css` (fin du fichier) · `02-base.css` (`scroll-padding-top`) |
+| **Tilt Card** | Les 4 cartes expertises (côte à côte, cascade à l'apparition), méthode, honoraires, actualités : inclinaison 3D sous la souris + reflet lumineux | `main.js` partie 16 |
 | **Scroll Reveal** | Titres mot à mot, paragraphes, photo de Me Mansouri dévoilée en rideau, frises, ligne des étapes | `main.js` parties 4, 5, 14, 15 |
 | **Sticky Nav** | En-tête toujours visible, se resserre au défilement, souligne la section en cours | `main.js` partie 2 |
 | **Drop Down Menu** | Menu « Expertises » : survol, clic ou clavier (Entrée, flèches, Échap) | `main.js` partie 2 bis |

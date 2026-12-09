@@ -3,6 +3,10 @@
   command = "npm run build"
   publish = "dist"
 
+[functions]
+  # /api/meteo : météo de Lyon pour l'ouverture (Open-Meteo, sans clé, cache 15 min)
+  directory = "netlify/functions"
+
 [build.environment]
   NODE_VERSION = "22"
 

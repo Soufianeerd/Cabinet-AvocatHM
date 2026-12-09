@@ -212,6 +212,7 @@ ${pageHero({ title: "Politique de confidentialité", crumbs: [{ href: "/", label
   <h2>Destinataires</h2><p>${esc(site.lawyer.fullName)}, seule destinataire des demandes, et l'hébergeur du site, Netlify, qui reçoit et transmet le formulaire (prestataire situé aux États-Unis ; transferts encadrés par les garanties prévues par le RGPD). Vos données ne sont jamais vendues ni utilisées à des fins publicitaires.</p>
   ${has(site.legal.dataRetention) ? `<h2>Durée de conservation</h2><p>${esc(site.legal.dataRetention)}</p>` : ""}
   <h2>Vos droits</h2><p>Accès, rectification, effacement, limitation, opposition, portabilité et retrait du consentement à tout moment, en écrivant au cabinet via le formulaire de contact${has(site.contact.email) ? ` ou à ${esc(site.contact.email)}` : ""}. Vous pouvez aussi saisir la CNIL (<a href="https://www.cnil.fr" target="_blank" rel="noopener">cnil.fr<span class="sr-only"> (nouvel onglet)</span></a>).</p>
+  <h2>Météo affichée sur la page d'accueil</h2><p>La météo de Lyon est demandée par le serveur du site au service public Open-Meteo, pour la ville de Lyon uniquement. Votre navigateur ne contacte pas Open-Meteo et aucune donnée vous concernant (adresse IP, position) ne lui est transmise.</p>
   <h2>Sécurité</h2><p>Le formulaire est transmis de façon chiffrée (HTTPS). Il n'est pas conçu pour recevoir des documents ou des informations sensibles.</p>
   <h2>Cookies</h2><p>Voir la page <a href="/cookies/">Cookies</a>.</p>
 </div>`;
@@ -223,7 +224,7 @@ export function cookiesPage() {
 ${pageHero({ title: "Cookies", crumbs: [{ href: "/", label: "Accueil" }, { label: "Cookies" }] })}
 <div class="wrap-narrow prose">
   <p class="lead">Ce site ne dépose <strong>aucun cookie</strong> : ni mesure d'audience, ni publicité, ni réseaux sociaux.</p>
-  <p>C'est pourquoi aucun bandeau de consentement ne s'affiche. Les polices, scripts et images sont servis directement par le site, sans service tiers.</p>
+  <p>C'est pourquoi aucun bandeau de consentement ne s'affiche. Les polices, scripts et images sont servis directement par le site, sans service tiers. La météo de Lyon affichée sur l'accueil est obtenue par le serveur du site (service Open-Meteo), sans cookie et sans transmettre vos données.</p>
   <p>Si un outil de mesure d'audience ou une carte interactive était ajouté plus tard, il ne serait activé qu'après votre accord, conformément aux recommandations de la CNIL.</p>
 </div>`;
   return page({ title: "Cookies", description: "Le site du Cabinet HM ne dépose aucun cookie.", pathname: "/cookies/", body });

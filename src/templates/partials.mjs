@@ -13,6 +13,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { site, has } from "../data/site.mjs";
 import { expertises } from "../data/expertises.mjs";
+import { moments } from "../data/parcours.mjs";
 
 /* ---------- 1. OUTILS ---------- */
 export const esc = (s = "") =>
@@ -47,6 +48,21 @@ export function img(name, alt, { sizes = "100vw", cls = "", eager = false, attrs
 }
 
 /** Liste srcset d'une photo (toutes ses largeurs disponibles) */
+/** Photo de Lyon du moment présent (heure de Paris) : une seule photo pour tout le site.
+ *  Le script de l'en-tête calcule le moment (aube, matin, midi… nuit) avant l'affichage ;
+ *  chaque image marquée data-moment-img reçoit alors la photo correspondante. */
+const MOMENT_BOOT = `(function(d){var M=${JSON.stringify(moments.map((m) => [m.id, m.from, m.label]))};
+var p=new Intl.DateTimeFormat("fr-FR",{timeZone:"Europe/Paris",hour:"numeric",minute:"numeric",hourCycle:"h23"}).formatToParts(new Date());
+var h=+p.find(function(x){return x.type==="hour"}).value+(+p.find(function(x){return x.type==="minute"}).value)/60;
+var m=M[M.length-1];for(var i=0;i<M.length;i++){if(h>=M[i][1])m=M[i]}if(h<M[0][1])m=M[M.length-1];
+d.dataset.momentId=m[0];d.dataset.moment=m[2];
+window.hmMoment=function(im){var n="/img/lyon-"+m[0]+"-";im.srcset=n+"640.webp 640w, "+n+"1280.webp 1280w, "+n+"1672.webp 1672w";im.src=n+"1280.webp"};
+})(document.documentElement);`;
+
+/** Image de fond liée au moment présent (sans src : rempli par hmMoment, sinon fond uni). */
+export const momentImg = (alt = "", { sizes = "100vw", cls = "", attrs = "" } = {}) =>
+  `<img data-moment-img${cls ? ` class="${cls}"` : ""} sizes="${sizes}" alt="${esc(alt)}" width="1672" height="941" decoding="async"${attrs}>`;
+
 export function srcsetOf(name) {
   return fs.readdirSync(IMG_DIR).map((f) => f.match(new RegExp(`^${name}-(\\d+)\\.webp$`))).filter(Boolean)
     .map((m) => +m[1]).sort((a, b) => a - b).map((x) => `/img/${name}-${x}.webp ${x}w`).join(", ");
@@ -89,6 +105,7 @@ ${heroImage ? `<link rel="preload" as="image" type="image/webp" href="/img/${her
 /* Active les animations seulement si JavaScript est là et si l'utilisateur ne demande pas moins de mouvement */
 document.documentElement.classList.add("js");
 if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("motion");
+${MOMENT_BOOT}
 </script>
 <script defer src="/js/vendor/gsap.min.js"></script>
 <script defer src="/js/vendor/ScrollTrigger.min.js"></script>
@@ -129,7 +146,7 @@ function header(pathname) {
     <nav class="nav" aria-label="Navigation principale">
       <ul>${NAV.map(([h, l]) => (h === "/#expertises" ? dropdown : `<li><a class="nav-link" href="${h}"${cur(h)}>${l}</a></li>`)).join("")}</ul>
     </nav>
-    <a class="btn btn-brass header-cta" href="/#contact"><span>Prendre rendez-vous</span></a>
+    <a class="header-cta" href="/#contact">Écrire au cabinet <svg class="ico-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
     <button class="burger" type="button" aria-expanded="false" aria-controls="menu" data-burger>
       <span class="sr-only" data-burger-label>Ouvrir le menu</span><i></i><i></i>
     </button>
@@ -157,11 +174,11 @@ function footer() {
     `<li><a href="${site.lawyer.linkedin}" target="_blank" rel="noopener">LinkedIn<span class="sr-only"> (nouvel onglet)</span></a></li>`,
   ].join("");
   return `<footer class="site-footer has-bg">
-  <div class="sec-bg" aria-hidden="true"><div class="sec-bg-img">${img("lyon-nuit", "")}</div></div>
+  <div class="sec-bg" aria-hidden="true"><div class="sec-bg-img">${momentImg("", { attrs: ' loading="lazy"' })}</div></div>
   <div class="wrap">
-    <div class="foot-cta" data-reveal>
-      <p class="foot-kicker">Une question, un projet, un différend ?</p>
-      <a class="foot-big" href="/#contact" data-magnetic><span>Écrivez au cabinet</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19L19 5M9 5h10v10"/></svg></a>
+    <div class="foot-cta">
+      <p>Une question, un projet, un différend ?</p>
+      <a class="link-arrow foot-link" href="/#contact">Écrire au cabinet <svg class="ico-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
     </div>
     <div class="foot-grid">
       <div class="foot-brand">${monogram("foot-mono")}<p><strong>Cabinet HM</strong><br>${esc(site.lawyer.fullName)}<br>${esc(site.lawyer.role)}</p></div>
@@ -181,6 +198,7 @@ function footer() {
     </div>
   </div>
 </footer>
+<script>document.querySelectorAll("img[data-moment-img]:not([src])").forEach(function(i){window.hmMoment&&hmMoment(i)})</script>
 <nav class="dock" aria-label="Actions rapides">
   ${has(site.contact.phoneE164) ? `<a href="tel:${site.contact.phoneE164}">Appeler</a>` : ""}
   <a class="dock-main" href="/#contact">Prendre rendez-vous</a>

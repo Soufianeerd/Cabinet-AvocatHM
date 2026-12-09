@@ -17,11 +17,9 @@
 .motion .hero-kicker, .motion .hero-rotator, .motion .hero-sub, .motion .hero-cta { animation: fadeUp 1s var(--ease) both; }
 .motion .hero-kicker { animation-delay: 0.05s; } .motion .hero-rotator { animation-delay: 0.45s; }
 .motion .hero-sub { animation-delay: 0.55s; } .motion .hero-cta { animation-delay: 0.65s; }
-.motion .hero-person img { animation: personIn 1.4s 0.25s var(--ease) both; }
 .motion .day-bar { animation: fadeUp 1s 0.8s var(--ease) both; }
 @keyframes rise { from { transform: translateY(105%); } }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } }
-@keyframes personIn { from { opacity: 0; transform: translateY(40px) scale(0.97); } }
 
 /* Filet de sécurité si le JavaScript ne s'exécute pas */
 .motion:not(.js-ready) [data-reveal], .motion:not(.js-ready) [data-reveal] > img, .motion:not(.js-ready) [data-reveal] figcaption, .motion:not(.js-ready) [data-split] .sw > span { animation: failsafe 0s 2.5s forwards; }

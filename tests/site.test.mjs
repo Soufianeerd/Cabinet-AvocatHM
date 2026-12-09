@@ -23,6 +23,8 @@ const server = http.createServer((req, res) => {
     return;
   }
   let p = decodeURIComponent(new URL(req.url, "http://x").pathname);
+  // Simule la fonction Netlify /api/meteo (météo de Lyon)
+  if (p === "/api/meteo") { res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ temperature: 4, label: "couvert", code: 3, isDay: true })); return; }
   if (p.endsWith("/")) p += "index.html";
   const file = path.join(DIST, p);
   if (!file.startsWith(DIST) || !fs.existsSync(file)) { res.writeHead(404, { "Content-Type": TYPES[".html"] }).end(fs.readFileSync(path.join(DIST, "404.html"))); return; }
@@ -81,7 +83,7 @@ for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
   ok(!(await page.getByRole("checkbox").isChecked()), "Case de consentement non pré-cochée");
   await page.getByLabel("Nom et prénom").fill("Jeanne Test");
   await page.getByLabel("Objet").selectOption("Rendez-vous");
-  await page.getByLabel("Domaine concerné").selectOption("Droit des sociétés");
+  await page.locator("#f-domaine").selectOption("Droit des sociétés");
   await page.getByLabel("Votre message").fill("Bonjour, je souhaite créer une SAS avec deux associés et rédiger un pacte.");
   await page.getByRole("checkbox").check();
   const n0 = posts.length;
@@ -113,7 +115,7 @@ for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
   await ctx.close();
 }
 
-// ── 3 bis. Animations demandées : Sticky Nav, Drop Down Menu, moments de la journée, Tilt Card, Smooth Scrolling ──
+// ── 3 bis. Animations demandées : Sticky Nav, Drop Down Menu, Tilt Card, Smooth Scrolling ; date / moment / météo ──
 {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
@@ -134,12 +136,55 @@ for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
   ok(await page.locator("#dd-exp").isVisible(), "Drop Down Menu : s'ouvre au survol de la souris");
   await page.mouse.move(5, 500); await page.waitForTimeout(400);
   await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(500);
-  ok((await page.locator(".day-slide").count()) === 8 && (await page.locator(".day-slide.is-on").count()) === 1, "Lyon de l'aube à la nuit : 8 photos, une seule affichée");
-  await page.locator('[data-day-go="7"]').click(); await page.waitForTimeout(300);
-  ok((await page.locator("[data-day-label]").innerText()) === "La nuit" && (await page.locator('.day-slide[data-moment="nuit"]').getAttribute("class")).includes("is-on"), "Clic sur « Nuit » → photo de nuit affichée");
-  const pause = page.locator("[data-day-pause]");
-  await pause.click();
-  ok((await pause.getAttribute("aria-pressed")) === "true", "Défilement des photos : bouton pause (WCAG 2.2.2)");
+  ok((await page.locator(".day-slide, .day-dial, [data-day-pause]").count()) === 0, "Ouverture : plus de défilement matin / midi / soir, ni cadran");
+  const info = await page.locator(".day-info").innerText();
+  ok(/\d{4}/.test(info) && /à Lyon/.test(info) && /4 °C, couvert/.test(info), `Ouverture : date, moment de la journée et météo (${info.replace(/\s+/g, " ")})`);
+  await ctx.close();
+}
+
+// ── 3 ter. Une seule photo de Lyon, celle du moment présent, partout sur le site ──
+for (const [heure, attendu] of [["2026-12-09T23:30:00+01:00", "nuit"], ["2026-12-09T12:10:00+01:00", "midi"], ["2026-12-09T06:00:00+01:00", "aube"], ["2026-12-09T03:00:00+01:00", "nuit"]]) {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  await page.clock.setFixedTime(new Date(heure));
+  const vus = new Set(); page.on("request", (r) => { const m = r.url().match(/lyon-([a-z-]+)-\d+\.webp/); if (m) vus.add(m[1]); });
+  await page.goto(BASE + "/", { waitUntil: "load" });
+  await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 700) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 40)); } });
+  await page.waitForTimeout(300);
+  const srcs = await page.$$eval("img[data-moment-img]", (l) => [...new Set(l.map((i) => i.getAttribute("src")?.match(/lyon-([a-z-]+)-\d/)?.[1]))]);
+  ok(srcs.length === 1 && srcs[0] === attendu && [...vus].join() === attendu, `${heure.slice(11, 16)} à Paris → photo « ${attendu} » partout (images : ${srcs.join()}, téléchargées : ${[...vus].join()})`);
+  await ctx.close();
+}
+
+// ── 3 quater. Chaque section tient dans l'écran ; « Écrire au cabinet » mène au formulaire entier ──
+for (const [w, h] of [[1440, 900], [1366, 768], [1920, 1080]]) {
+  const ctx = await browser.newContext({ viewport: { width: w, height: h } });
+  const page = await ctx.newPage();
+  await page.goto(BASE + "/", { waitUntil: "load" });
+  await page.waitForTimeout(400);
+  const trop = await page.$$eval("main > section", (l, vh) => l.filter((s) => s.getBoundingClientRect().height > (s.classList.contains("hero") ? vh + 70 : vh) + 2).map((s) => s.id || s.className.split(" ")[0]), h - 70);
+  ok(trop.length === 0, `${w}×${h} : chaque section tient dans l'écran${trop.length ? ` (trop hautes : ${trop.join(", ")})` : ""}`);
+  const cards = await page.locator(".exp-card").evaluateAll((l) => l.map((c) => c.getBoundingClientRect()));
+  ok(cards.length === 4 && cards.every((r) => r.right <= w && r.left >= 0) && new Set(cards.map((r) => Math.round(r.top))).size === 1, `${w}×${h} : les 4 cartes d'expertise visibles côte à côte`);
+  await page.locator('.hero-cta a[href="#expertises"]').click(); await page.waitForTimeout(2200);
+  const op = await page.locator(".exp-card").evaluateAll((l) => l.map((c) => +getComputedStyle(c).opacity));
+  const ex = await page.locator("#expertises").boundingBox();
+  ok(op.every((o) => o === 1) && Math.abs(ex.y - 70) <= 3, `${w}×${h} : « Découvrir les expertises » → section entière, 4 cartes affichées`);
+  await page.locator(".header-cta").click(); await page.waitForTimeout(2200);
+  const c = await page.locator("#contact").boundingBox();
+  ok(Math.abs(c.y - 70) <= 3 && c.y + c.height <= h + 2, `${w}×${h} : « Écrire au cabinet » (haut) → section contact entière, sous l'en-tête (haut ${Math.round(c.y)} px, bas ${Math.round(c.y + c.height)} px)`);
+  await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(400);
+  await page.locator(".foot-link").click(); await page.waitForTimeout(2200);
+  const c2 = await page.locator("#contact").boundingBox();
+  ok(Math.abs(c2.y - 70) <= 3, `${w}×${h} : « Écrire au cabinet » (pied de page) → section contact (haut ${Math.round(c2.y)} px)`);
+  await ctx.close();
+}
+
+{
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  await page.goto(BASE + "/", { waitUntil: "load" });
+  await page.waitForTimeout(400);
   const card = page.locator(".fee-card").first();
   await card.scrollIntoViewIfNeeded(); await page.waitForTimeout(1200);
   const bx = await card.boundingBox();

@@ -8,18 +8,18 @@
  *   5. Expertises (fond : le midi) 10. Contact          (fond : le crépuscule)
  *   6. Lyon ↔ Casablanca, puis Méthode (fond : l'après-midi)
  *  Les attributs data-… pilotent les animations (js/main.js).
- *  Images de fond : fonction `sectionBg` (une photo pleine largeur, assombrie).
+ *  Images de fond : `sectionBg` = la photo de Lyon du moment présent, assombrie (la même partout).
  * ============================================================
  */
 import { site, has } from "../data/site.mjs";
 import { expertises } from "../data/expertises.mjs";
-import { experiences, formation, engagementsAsso, moments } from "../data/parcours.mjs";
-import { esc, img, monogram, page } from "./partials.mjs";
+import { experiences, formation, engagementsAsso } from "../data/parcours.mjs";
+import { esc, img, monogram, page, momentImg } from "./partials.mjs";
 import { contactForm } from "./form.mjs";
 
 const arrow = `<svg class="ico-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>`;
 /** Fond photographique pleine largeur d'une section (décoratif) */
-const sectionBg = (name) => `<div class="sec-bg" aria-hidden="true"><div class="sec-bg-img" data-parallax="0.1">${img(name, "")}</div></div>`;
+const sectionBg = () => `<div class="sec-bg" aria-hidden="true"><div class="sec-bg-img" data-parallax="0.1">${momentImg("", { attrs: ' loading="lazy"' })}</div></div>`;
 /** Reflet lumineux des cartes inclinables (Tilt Card) */
 const glare = `<span class="tilt-glare" aria-hidden="true"></span>`;
 
@@ -27,18 +27,16 @@ export function home({ articles }) {
   const c = site.contact;
   const tel = has(c.phoneE164) ? c.phoneE164 : "";
 
-  /* ---------- 1. OUVERTURE : LYON DE L'AUBE À LA NUIT ---------- */
+  /* ---------- 1. OUVERTURE : LYON AU MOMENT PRÉSENT ----------
+     La photo de fond correspond au moment réel de la journée à Lyon (aube, matin, midi… nuit),
+     calculé dans l'en-tête (partials.mjs, MOMENT_BOOT). Une seule photo est chargée.
+     En bas : date du jour, moment de la journée et météo de Lyon (fonction /api/meteo). */
   const hero = `
 <section class="hero" aria-labelledby="h1" data-day>
   <div class="day-stage" aria-hidden="true">
-    ${moments
-      .map(
-        (m, i) =>
-          `<div class="day-slide${i === 0 ? " is-on" : ""}" data-moment="${m.id}">${
-            i === 0 ? img(`lyon-${m.id}`, "", { eager: true }) : `<img data-src="/img/lyon-${m.id}-1280.webp" data-srcset="/img/lyon-${m.id}-640.webp 640w, /img/lyon-${m.id}-1280.webp 1280w, /img/lyon-${m.id}-1672.webp 1672w" sizes="100vw" alt="" width="1280" height="720">`
-          }</div>`,
-      )
-      .join("")}
+    ${momentImg("", { cls: "day-img", attrs: ' fetchpriority="high" id="day-img"' })}
+    <script>hmMoment(document.getElementById("day-img"))</script>
+    <noscript>${img("lyon-matin", "", { eager: true })}</noscript>
   </div>
   <div class="hero-shade" aria-hidden="true"></div>
   <div class="wrap hero-grid">
@@ -60,12 +58,7 @@ export function home({ articles }) {
     </div>
   </div>
   <div class="wrap day-bar">
-    <p class="day-now" aria-live="off"><span class="day-label" data-day-label>${moments[0].label}</span> à Lyon · <span data-day-place>${moments[0].place}</span></p>
-    <div class="day-dial" role="group" aria-label="Lyon aux différents moments de la journée">
-      ${moments.map((m, i) => `<button type="button" class="day-tick" data-day-go="${i}" data-label="${esc(m.label)}" data-place="${esc(m.place)}" data-from="${m.from}" aria-pressed="${i === 0}"><span>${m.label.replace(/^(L'|Le |La )/, "")}</span></button>`).join("")}
-      <span class="day-progress" aria-hidden="true"><span data-day-progress></span></span>
-    </div>
-    <button type="button" class="day-pause" data-day-pause aria-pressed="false"><span class="sr-only" data-day-pause-label>Mettre en pause le défilement des photos</span><i aria-hidden="true"></i></button>
+    <p class="day-info"><span data-day-date></span><span class="day-sep" aria-hidden="true"></span><span data-day-moment>Lyon</span><span class="day-weather" data-day-weather hidden><span class="day-sep" aria-hidden="true"></span><span data-day-temp></span></span></p>
   </div>
 </section>`;
 
@@ -144,15 +137,14 @@ export function home({ articles }) {
 
   /* ---------- 5. EXPERTISES — défilement horizontal + cartes inclinables (fond : le midi) ---------- */
   const expertisesSection = `
-<section class="expertises has-bg" id="expertises" aria-labelledby="t-exp" data-hscroll>
-  ${sectionBg("lyon-midi")}
+<section class="expertises has-bg" id="expertises" aria-labelledby="t-exp">
+  ${sectionBg()}
   <div class="exp-pin">
-    <div class="exp-track" data-hscroll-track>
+    <div class="exp-track">
       <div class="exp-intro">
         <p class="kicker">Expertises</p>
         <h2 id="t-exp" class="h2">Quatre domaines,<br><em>une même exigence.</em></h2>
-        <p>Conseil et contentieux, pour les entreprises de toutes tailles et leurs dirigeants.</p>
-        <p class="exp-hint" aria-hidden="true">Faites défiler ${arrow}</p>
+        <p>Conseil et contentieux, pour les entreprises de toutes tailles et leurs dirigeants. <a class="exp-all" href="#contact">Un besoin précis ? Écrivez au cabinet</a></p>
       </div>
       ${expertises
         .map(
@@ -170,7 +162,6 @@ export function home({ articles }) {
         )
         .join("")}
     </div>
-    <div class="exp-progress" aria-hidden="true"><span data-hscroll-bar></span></div>
   </div>
 </section>`;
 
@@ -183,7 +174,7 @@ export function home({ articles }) {
       <h2 id="t-bridge" class="h2" data-split>De Lyon à Casablanca, <em>une vision sans frontière</em> du droit des affaires.</h2>
     </div>
     <div class="bridge-stage">
-      <figure class="city city-a">${img("lyon-debut-soiree", "Les quais de Saône et la cathédrale Saint-Jean, à Lyon", { sizes: "(min-width: 960px) 30vw, 45vw" })}<figcaption><b>Lyon</b><span>Barreau de Lyon · conseil et contentieux</span></figcaption></figure>
+      <figure class="city city-a">${momentImg("Lyon, les quais et la colline de Fourvière", { sizes: "(min-width: 960px) 30vw, 45vw", attrs: ' loading="lazy"' })}<figcaption><b>Lyon</b><span>Barreau de Lyon · conseil et contentieux</span></figcaption></figure>
       <svg class="bridge-arc" viewBox="0 0 600 220" aria-hidden="true" preserveAspectRatio="none">
         <path class="arc-base" d="M20 200 C 180 -40, 420 -40, 580 200"/>
         <path class="arc-draw" d="M20 200 C 180 -40, 420 -40, 580 200" data-arc/>
@@ -208,7 +199,7 @@ export function home({ articles }) {
   ];
   const method = `
 <section class="method has-bg" aria-labelledby="t-method" data-method>
-  ${sectionBg("lyon-apres-midi")}
+  ${sectionBg()}
   <div class="wrap">
     <div class="method-head"><p class="kicker" data-reveal>Méthode</p><h2 id="t-method" class="h2" data-split>Comment se déroule <em>votre accompagnement</em></h2></div>
     <ol class="steps">
@@ -223,7 +214,7 @@ export function home({ articles }) {
     list
       .map(
         (s) => `<li class="tl-item${s.highlight ? " tl-hl" : ""}" data-tl>
-        <p class="tl-period">${esc(s.period)}</p><h4>${esc(s.title)}</h4><p class="tl-place">${esc(s.place)}</p>${s.detail ? `<p class="tl-detail">${esc(s.detail)}</p>` : ""}
+        <p class="tl-period">${esc(s.period)}</p><h3>${esc(s.title)}</h3><p class="tl-place">${esc(s.place)}</p>${s.detail ? `<p class="tl-detail">${esc(s.detail)}</p>` : ""}
       </li>`,
       )
       .join("");
@@ -231,21 +222,24 @@ export function home({ articles }) {
 <section class="parcours" id="parcours" aria-labelledby="t-parcours">
   <div class="wrap">
     <div class="parcours-head">
-      <p class="kicker" data-reveal>Parcours</p>
-      <h2 id="t-parcours" class="h2" data-split>Une expérience construite <em>entre Lyon et Casablanca</em></h2>
-      <p data-reveal>${esc(site.lawyer.role)} · Langues : ${esc(site.lawyer.languages)}.</p>
+      <div>
+        <p class="kicker" data-reveal>Parcours</p>
+        <h2 id="t-parcours" class="h2" data-split>Une expérience construite <em>entre Lyon et Casablanca</em></h2>
+      </div>
+      <div class="parcours-aside" data-reveal>
+        <p>${esc(site.lawyer.role)} depuis ${esc(site.lawyer.oath.toLowerCase())}. Langues : ${esc(site.lawyer.languages)}.</p>
+        <p class="asso"><span>Engagements</span> ${engagementsAsso.map((a) => esc(a)).join(" · ")}</p>
+        <a class="link-arrow" href="${site.lawyer.linkedin}" target="_blank" rel="noopener">Profil LinkedIn<span class="sr-only"> (nouvel onglet)</span> ${arrow}</a>
+      </div>
     </div>
-    <div class="parcours-grid">
-      <div>
-        <h3 class="tl-title" data-reveal>Expérience professionnelle</h3>
-        <ol class="timeline" data-timeline><span class="timeline-line" aria-hidden="true"><span data-timeline-fill></span></span>${tlItems(experiences)}</ol>
+    <div class="tabs parcours-tabs" data-tabs data-reveal>
+      <div class="tablist" role="tablist" aria-label="Parcours de Me Mansouri">
+        <button role="tab" type="button" id="tab-exp" aria-controls="panel-exp" aria-selected="true" tabindex="0">Expérience professionnelle</button>
+        <button role="tab" type="button" id="tab-form" aria-controls="panel-form" aria-selected="false" tabindex="-1">Formation</button>
+        <span class="tab-ink" aria-hidden="true"></span>
       </div>
-      <div>
-        <h3 class="tl-title" data-reveal>Formation</h3>
-        <ol class="timeline" data-timeline><span class="timeline-line" aria-hidden="true"><span data-timeline-fill></span></span>${tlItems(formation)}</ol>
-        <div class="asso" data-reveal><h4>Engagements</h4><ul>${engagementsAsso.map((a) => `<li>${esc(a)}</li>`).join("")}</ul></div>
-        <a class="link-arrow" href="${site.lawyer.linkedin}" target="_blank" rel="noopener" data-reveal>Profil LinkedIn<span class="sr-only"> (nouvel onglet)</span> ${arrow}</a>
-      </div>
+      <div class="tabpanel" role="tabpanel" id="panel-exp" aria-labelledby="tab-exp" tabindex="0"><ol class="tl-grid">${tlItems(experiences)}</ol></div>
+      <div class="tabpanel" role="tabpanel" id="panel-form" aria-labelledby="tab-form" tabindex="0" hidden><ol class="tl-grid">${tlItems(formation)}</ol></div>
     </div>
   </div>
 </section>`;
@@ -259,7 +253,7 @@ export function home({ articles }) {
   ].join("");
   const fees = `
 <section class="fees has-bg" id="honoraires" aria-labelledby="t-fees">
-  ${sectionBg("lyon-soiree")}
+  ${sectionBg()}
   <div class="wrap">
     <div class="fees-head">
       <p class="kicker" data-reveal>Honoraires</p>
@@ -306,7 +300,7 @@ export function home({ articles }) {
   const addr = [c.address, [c.postalCode, c.city].filter(has).join(" ")].filter(has).join(", ");
   const contact = `
 <section class="contact has-bg" id="contact" aria-labelledby="t-contact">
-  ${sectionBg("lyon-crepuscule")}
+  ${sectionBg()}
   <div class="wrap contact-grid">
     <div class="contact-side">
       <p class="kicker" data-reveal>Contact</p>
@@ -332,7 +326,6 @@ export function home({ articles }) {
       "Cabinet HM, Me Hager Mansouri, avocate au Barreau de Lyon : droit des sociétés, contrats et droit commercial, contentieux commercial, arbitrage et médiation. Français, arabe, anglais.",
     pathname: "/",
     bodyClass: "is-home",
-    heroImage: "lyon-aube",
     jsonld: [organizationLd()],
     body: hero + marquee + manifesto + cabinet + expertisesSection + bridge + method + timeline + fees + news + contact,
   });
