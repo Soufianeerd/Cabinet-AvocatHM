@@ -1,0 +1,90 @@
+# Configuration de l'espace de publication (Decap CMS)
+# Documentation : https://decapcms.org/docs/
+#
+# Connexion avec un compte GitHub ayant accès au dépôt (voir README, section « Espace de publication »).
+
+backend:
+  name: github
+  repo: "Soufianeerd/Cabinet-AvocatHM"
+  branch: main
+  # Fournisseur OAuth : Netlify fait office de passerelle d'authentification GitHub
+  base_url: https://api.netlify.com
+  commit_messages:
+    create: "Actualités : nouvel article « {{slug}} »"
+    update: "Actualités : mise à jour de « {{slug}} »"
+    delete: "Actualités : suppression de « {{slug}} »"
+    uploadMedia: "Média : ajout de {{path}}"
+    deleteMedia: "Média : suppression de {{path}}"
+
+# Pour tester en local : `npx decap-server` puis ouvrir http://localhost:4173/admin/
+local_backend: true
+
+# Flux éditorial : Brouillon → À relire → Prêt à publier (le site ne se met à jour qu'à la publication)
+publish_mode: editorial_workflow
+
+locale: fr
+logo_url: /icon.svg
+
+media_folder: static/uploads
+public_folder: /uploads
+
+collections:
+  - name: actualites
+    label: Actualités
+    label_singular: Article
+    description: "Articles publiés dans la rubrique Actualités du site."
+    folder: content/actualites
+    create: true
+    slug: "{{slug}}"
+    summary: "{{title}} — {{date | date('DD/MM/YYYY')}}{{draft | ternary(' — EN RELECTURE', '')}}"
+    sortable_fields: ["date", "title"]
+    fields:
+      - label: Titre
+        name: title
+        widget: string
+        hint: "Un titre clair, de préférence une question ou un bénéfice (60 à 70 caractères)."
+      - label: Date de publication
+        name: date
+        widget: datetime
+        format: "YYYY-MM-DD"
+        date_format: "DD/MM/YYYY"
+        time_format: false
+      - label: Rubrique
+        name: category
+        widget: select
+        options:
+          - Droit des sociétés
+          - Contrats et droit commercial
+          - Contentieux commercial
+          - Arbitrage et médiation
+          - Vie du cabinet
+      - label: Résumé
+        name: excerpt
+        widget: text
+        hint: "2 phrases maximum. Il apparaît dans la liste des articles et dans les résultats de Google."
+      - label: Illustration
+        name: image
+        widget: select
+        default: bibliotheque
+        options:
+          - { label: "Bibliothèque", value: bibliotheque }
+          - { label: "Palais de justice de Lyon", value: palais-justice }
+          - { label: "Plume dorée", value: plume-or }
+          - { label: "Plume et encre", value: plume-encre }
+          - { label: "Lyon de nuit", value: lyon-nuit }
+          - { label: "La Saône au crépuscule", value: saone-crepuscule }
+          - { label: "Quais de Saône", value: quais-saone }
+          - { label: "Toits du Vieux-Lyon", value: toits-lyon }
+          - { label: "Casablanca", value: casablanca }
+      - label: En relecture (affiche l'étiquette « En relecture »)
+        name: draft
+        widget: boolean
+        default: false
+        hint: "Cochez tant que le texte n'est pas définitivement validé."
+      - label: Texte de l'article
+        name: body
+        widget: markdown
+        buttons: [bold, italic, link, heading-two, heading-three, quote, bulleted-list, numbered-list]
+        editor_components: []
+        modes: [rich_text]
+        hint: "Utilisez « Titre 2 » pour les intertitres. Terminez par la mention : cet article ne constitue pas une consultation juridique."
