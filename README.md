@@ -1,7 +1,20 @@
 # Cabinet HM — site vitrine
 
 Site de **Me Hager Mansouri, avocate au Barreau de Lyon** (Cabinet HM).
-Site statique HTML / CSS / JavaScript, animé avec GSAP + ScrollTrigger et Lenis (défilement fluide).
+Site statique HTML / CSS / JavaScript, animé avec GSAP + ScrollTrigger et Lenis.
+
+## Animations
+
+| Animation | Où | Code |
+|---|---|---|
+| **Lyon de l'aube à la nuit** | Fond de l'ouverture : 8 photos de Lyon (aube, matin, midi, après-midi, début de soirée, soirée, crépuscule, nuit). Démarre sur le moment réel à Lyon, avance toutes les 6 s, bouton pause, clic sur un moment | `main.js` partie 3 bis · photos `src/img/lyon-*.webp` · libellés `src/data/parcours.mjs` (`moments`) |
+| **Tilt Card** | Cartes expertises, méthode, honoraires, actualités : inclinaison 3D sous la souris + reflet lumineux | `main.js` partie 16 |
+| **Scroll Reveal** | Titres mot à mot, paragraphes, photo de Me Mansouri dévoilée en rideau, frises, ligne des étapes | `main.js` parties 4, 5, 14, 15 |
+| **Sticky Nav** | En-tête toujours visible, se resserre au défilement, souligne la section en cours | `main.js` partie 2 |
+| **Drop Down Menu** | Menu « Expertises » : survol, clic ou clavier (Entrée, flèches, Échap) | `main.js` partie 2 bis |
+| **Smooth Scrolling** | Défilement fluide de toute la page et des liens d'ancre | `main.js` partie 1 |
+
+Toutes sont coupées si le système demande de réduire les animations ; le contenu reste complet.
 Pas de base de données, pas de serveur à gérer : Netlify construit et héberge le site, et envoie les demandes du formulaire par e-mail.
 
 ## Mettre en ligne sur Netlify (5 minutes)

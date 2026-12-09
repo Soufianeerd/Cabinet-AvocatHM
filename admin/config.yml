@@ -71,10 +71,14 @@ collections:
           - { label: "Palais de justice de Lyon", value: palais-justice }
           - { label: "Plume dorée", value: plume-or }
           - { label: "Plume et encre", value: plume-encre }
-          - { label: "Lyon de nuit", value: lyon-nuit }
-          - { label: "La Saône au crépuscule", value: saone-crepuscule }
-          - { label: "Quais de Saône", value: quais-saone }
-          - { label: "Toits du Vieux-Lyon", value: toits-lyon }
+          - { label: "Lyon à l'aube", value: lyon-aube }
+          - { label: "Lyon le matin", value: lyon-matin }
+          - { label: "Lyon le midi", value: lyon-midi }
+          - { label: "Lyon l'après-midi", value: lyon-apres-midi }
+          - { label: "Lyon en début de soirée", value: lyon-debut-soiree }
+          - { label: "Lyon la soirée", value: lyon-soiree }
+          - { label: "Lyon au crépuscule", value: lyon-crepuscule }
+          - { label: "Lyon la nuit", value: lyon-nuit }
           - { label: "Casablanca", value: casablanca }
       - label: En relecture (affiche l'étiquette « En relecture »)
         name: draft

@@ -113,6 +113,42 @@ for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
   await ctx.close();
 }
 
+// ── 3 bis. Animations demandées : Sticky Nav, Drop Down Menu, moments de la journée, Tilt Card, Smooth Scrolling ──
+{
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  await page.goto(BASE + "/", { waitUntil: "load" });
+  await page.waitForTimeout(400);
+  ok(await page.evaluate(() => document.documentElement.classList.contains("lenis")), "Smooth Scrolling : défilement fluide actif (Lenis)");
+  await page.evaluate(() => scrollTo(0, 4000)); await page.waitForTimeout(700);
+  const hb = await page.locator("[data-header]").boundingBox();
+  ok(hb.y >= -1 && (await page.locator("[data-header]").getAttribute("class")).includes("is-solid"), "Sticky Nav : l'en-tête reste visible et se resserre après défilement");
+  const ddBtn = page.locator(".dd-btn");
+  await ddBtn.focus(); await page.keyboard.press("Enter");
+  ok((await ddBtn.getAttribute("aria-expanded")) === "true" && (await page.locator("#dd-exp").isVisible()), "Drop Down Menu : « Expertises » s'ouvre au clavier");
+  await page.keyboard.press("ArrowDown");
+  ok(await page.evaluate(() => document.activeElement?.closest("#dd-exp") !== null), "Drop Down Menu : flèche bas → premier lien");
+  await page.keyboard.press("Escape");
+  ok((await ddBtn.getAttribute("aria-expanded")) === "false" && (await page.evaluate(() => document.activeElement?.classList.contains("dd-btn"))), "Drop Down Menu : Échap ferme et rend le focus");
+  await page.locator(".dd").hover(); await page.waitForTimeout(200);
+  ok(await page.locator("#dd-exp").isVisible(), "Drop Down Menu : s'ouvre au survol de la souris");
+  await page.mouse.move(5, 500); await page.waitForTimeout(400);
+  await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(500);
+  ok((await page.locator(".day-slide").count()) === 8 && (await page.locator(".day-slide.is-on").count()) === 1, "Lyon de l'aube à la nuit : 8 photos, une seule affichée");
+  await page.locator('[data-day-go="7"]').click(); await page.waitForTimeout(300);
+  ok((await page.locator("[data-day-label]").innerText()) === "La nuit" && (await page.locator('.day-slide[data-moment="nuit"]').getAttribute("class")).includes("is-on"), "Clic sur « Nuit » → photo de nuit affichée");
+  const pause = page.locator("[data-day-pause]");
+  await pause.click();
+  ok((await pause.getAttribute("aria-pressed")) === "true", "Défilement des photos : bouton pause (WCAG 2.2.2)");
+  const card = page.locator(".fee-card").first();
+  await card.scrollIntoViewIfNeeded(); await page.waitForTimeout(1200);
+  const bx = await card.boundingBox();
+  await page.mouse.move(bx.x + bx.width * 0.85, bx.y + bx.height * 0.2); await page.waitForTimeout(700);
+  const tr = await card.evaluate((e) => e.style.transform);
+  ok(/rotate[XY]/.test(tr) || /matrix3d/.test(tr), `Tilt Card : la carte s'incline sous la souris (${tr.slice(0, 40)}…)`);
+  await ctx.close();
+}
+
 // ── 4. Mouvement réduit ──
 {
   const ctx = await browser.newContext({ reducedMotion: "reduce" });
