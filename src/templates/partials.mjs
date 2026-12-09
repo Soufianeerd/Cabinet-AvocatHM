@@ -1,0 +1,196 @@
+/**
+ * ============================================================
+ *  MORCEAUX COMMUNS À TOUTES LES PAGES
+ *  1. Outils (échappement, images)
+ *  2. Monogramme HM (SVG)
+ *  3. <head> : titres, description, Open Graph, données structurées
+ *  4. En-tête + menu mobile plein écran
+ *  5. Pied de page
+ *  6. Gabarit de page complet
+ * ============================================================
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { site, has } from "../data/site.mjs";
+import { expertises } from "../data/expertises.mjs";
+
+/* ---------- 1. OUTILS ---------- */
+export const esc = (s = "") =>
+  String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+/** Lit largeur/hauteur d'un fichier WebP (pour éviter les sauts de mise en page). */
+function webpSize(file) {
+  const b = fs.readFileSync(file);
+  const type = b.toString("ascii", 12, 16);
+  if (type === "VP8X") return { w: 1 + b.readUIntLE(24, 3), h: 1 + b.readUIntLE(27, 3) };
+  if (type === "VP8L") {
+    const bits = b.readUInt32LE(21);
+    return { w: (bits & 0x3fff) + 1, h: ((bits >> 14) & 0x3fff) + 1 };
+  }
+  return { w: b.readUInt16LE(26) & 0x3fff, h: b.readUInt16LE(28) & 0x3fff };
+}
+
+const IMG_DIR = path.resolve("src/img");
+/**
+ * IMAGE : <img> responsive. `name` = nom de la photo dans src/img sans « -640.webp ».
+ * Trois tailles existent pour chaque photo : 640, 1280 et 2000 px de large.
+ */
+export function img(name, alt, { sizes = "100vw", cls = "", eager = false, attrs = "" } = {}) {
+  const { w, h } = webpSize(path.join(IMG_DIR, `${name}-1280.webp`));
+  const srcset = [640, 1280, 2000].map((x) => `/img/${name}-${x}.webp ${x}w`).join(", ");
+  return `<img src="/img/${name}-1280.webp" srcset="${srcset}" sizes="${sizes}" width="${w}" height="${h}" alt="${esc(alt)}"${
+    eager ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"'
+  }${cls ? ` class="${cls}"` : ""}${attrs ? " " + attrs : ""}>`;
+}
+
+/* ---------- 2. MONOGRAMME : H et M entrelacés (la jambe droite du H = jambe gauche du M) ---------- */
+const STEMS =
+  "M16 24h14v2.6h-3.6v18.2h17.2V26.6H40V24h14v2.6h-3.6v46.8H54V76H40v-2.6h3.6V51.4H26.4v22h3.6V76H16v-2.6h3.6V26.6H16zM76.6 24H88v2.6h-3.6v46.8H88V76H74v-2.6h3.6V35.5z";
+const DIAG = "M44 24h9.2l14 37.4L76.6 24h2L65.9 76h-2.5L50.4 41.4z";
+export const monogram = (cls = "", label = "") =>
+  `<svg class="mono ${cls}" viewBox="0 0 100 100" ${label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"'} focusable="false">
+  <rect class="mono-frame" x="3" y="3" width="94" height="94"/><rect class="mono-frame mono-frame-in" x="8" y="8" width="84" height="84"/>
+  <path class="mono-letters" fill-rule="evenodd" d="${STEMS}"/><path class="mono-letters" d="${DIAG}"/></svg>`;
+
+/* ---------- 3. HEAD ---------- */
+function head({ title, description, pathname, jsonld = [], noindex = false, ogType = "website", heroImage = "" }) {
+  const url = site.url + pathname;
+  const full = title.includes("Cabinet HM") ? title : `${title} | Cabinet HM`;
+  return `<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(full)}</title>
+<meta name="description" content="${esc(description)}">
+<link rel="canonical" href="${url}">
+${noindex ? '<meta name="robots" content="noindex, follow">' : ""}
+<meta name="theme-color" content="#14213D">
+<meta property="og:type" content="${ogType}">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Cabinet HM">
+<meta property="og:title" content="${esc(full)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:url" content="${url}">
+<meta property="og:image" content="${site.url}/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+${pathname === "/" ? '<link rel="preload" as="image" type="image/webp" href="/img/palais-justice-1280.webp" imagesrcset="/img/palais-justice-640.webp 640w, /img/palais-justice-1280.webp 1280w, /img/palais-justice-2000.webp 2000w" imagesizes="(min-width: 960px) 46vw, 100vw">' : ""}
+${heroImage ? `<link rel="preload" as="image" type="image/webp" href="/img/${heroImage}-1280.webp" imagesrcset="/img/${heroImage}-640.webp 640w, /img/${heroImage}-1280.webp 1280w, /img/${heroImage}-2000.webp 2000w" imagesizes="100vw">` : ""}
+<link rel="stylesheet" href="/css/site.css">
+<script>
+/* Active les animations seulement si JavaScript est là et si l'utilisateur ne demande pas moins de mouvement */
+document.documentElement.classList.add("js");
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("motion");
+</script>
+<script defer src="/js/vendor/gsap.min.js"></script>
+<script defer src="/js/vendor/ScrollTrigger.min.js"></script>
+<script defer src="/js/vendor/lenis.min.js"></script>
+<script defer src="/js/main.js"></script>
+${jsonld.map((d) => `<script type="application/ld+json">${JSON.stringify(d).replace(/</g, "\\u003c")}</script>`).join("\n")}
+</head>`;
+}
+
+/* ---------- 4. EN-TÊTE ---------- */
+const NAV = [
+  ["/#cabinet", "Le cabinet"],
+  ["/#expertises", "Expertises"],
+  ["/#parcours", "Parcours"],
+  ["/#honoraires", "Honoraires"],
+  ["/actualites/", "Actualités"],
+  ["/#contact", "Contact"],
+];
+
+function header(pathname) {
+  const cur = (href) => (href === "/actualites/" && pathname.startsWith("/actualites") ? ' aria-current="page"' : "");
+  return `<a class="skip" href="#contenu">Aller au contenu</a>
+<div class="progress" aria-hidden="true"><span></span></div>
+<header class="site-header" data-header>
+  <div class="wrap header-in">
+    <a class="brand" href="/" aria-label="Cabinet HM — accueil">${monogram("brand-mono")}<span class="brand-name">Cabinet HM</span></a>
+    <nav class="nav" aria-label="Navigation principale">
+      <ul>${NAV.map(([h, l]) => `<li><a class="nav-link" href="${h}"${cur(h)}>${l}</a></li>`).join("")}</ul>
+    </nav>
+    <a class="btn btn-brass header-cta" href="/#contact"><span>Prendre rendez-vous</span></a>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="menu" data-burger>
+      <span class="sr-only" data-burger-label>Ouvrir le menu</span><i></i><i></i>
+    </button>
+  </div>
+</header>
+<div class="menu" id="menu" hidden data-menu>
+  <nav aria-label="Navigation principale (mobile)">
+    <ol>${NAV.map(([h, l], i) => `<li><a href="${h}"${cur(h)}><small>0${i + 1}</small>${l}</a></li>`).join("")}</ol>
+  </nav>
+  <p class="menu-foot">${esc(site.lawyer.fullName)} · ${esc(site.lawyer.role)}</p>
+</div>`;
+}
+
+/* ---------- 5. PIED DE PAGE ---------- */
+function footer() {
+  const c = site.contact;
+  const addr = [c.address, [c.postalCode, c.city].filter(has).join(" ")].filter(has).join(", ");
+  const contactLines = [
+    has(addr) ? `<li>${esc(addr)}</li>` : "",
+    has(c.phoneE164) ? `<li><a href="tel:${c.phoneE164}">${esc(c.phoneDisplay)}</a></li>` : "",
+    has(c.email) ? `<li><a href="mailto:${c.email}">${esc(c.email)}</a></li>` : "",
+    `<li><a href="/#contact">Formulaire de contact</a></li>`,
+    `<li><a href="${site.lawyer.linkedin}" target="_blank" rel="noopener">LinkedIn<span class="sr-only"> (nouvel onglet)</span></a></li>`,
+  ].join("");
+  return `<footer class="site-footer">
+  <div class="wrap">
+    <div class="foot-cta" data-reveal>
+      <p class="foot-kicker">Une question, un projet, un différend ?</p>
+      <a class="foot-big" href="/#contact" data-magnetic><span>Écrivez au cabinet</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19L19 5M9 5h10v10"/></svg></a>
+    </div>
+    <div class="foot-grid">
+      <div class="foot-brand">${monogram("foot-mono")}<p><strong>Cabinet HM</strong><br>${esc(site.lawyer.fullName)}<br>${esc(site.lawyer.role)}</p></div>
+      <div><h2>Contact</h2><ul>${contactLines}</ul></div>
+      <div><h2>Expertises</h2><ul>${expertises.map((e) => `<li><a href="/expertises/${e.slug}/">${esc(e.title)}</a></li>`).join("")}</ul></div>
+      <div><h2>Informations</h2><ul>
+        <li><a href="/mentions-legales/">Mentions légales</a></li>
+        <li><a href="/confidentialite/">Confidentialité</a></li>
+        <li><a href="/cookies/">Cookies</a></li>
+        <li><a href="/mentions-legales/#mediation">Médiateur de la consommation</a></li>
+      </ul></div>
+    </div>
+    <div class="foot-word" aria-hidden="true">Cabinet HM</div>
+    <div class="foot-bottom">
+      <p>© ${new Date().getFullYear()} Cabinet HM — Avocate au Barreau de Lyon</p>
+      <p>Médiation : <a href="${site.mediator.url}" target="_blank" rel="noopener">${site.mediator.url.replace("https://", "")}<span class="sr-only"> (nouvel onglet)</span></a></p>
+    </div>
+  </div>
+</footer>
+<nav class="dock" aria-label="Actions rapides">
+  ${has(site.contact.phoneE164) ? `<a href="tel:${site.contact.phoneE164}">Appeler</a>` : ""}
+  <a class="dock-main" href="/#contact">Prendre rendez-vous</a>
+</nav>`;
+}
+
+/* ---------- 6. GABARIT DE PAGE ---------- */
+export function page({ title, description, pathname, body, jsonld = [], noindex = false, ogType, bodyClass = "", heroImage = "" }) {
+  return `<!doctype html>
+<html lang="fr">
+${head({ title, description, pathname, jsonld, noindex, ogType, heroImage })}
+<body class="${bodyClass}">
+${header(pathname)}
+<main id="contenu" tabindex="-1">
+${body}
+</main>
+${footer()}
+</body>
+</html>`;
+}
+
+/** Bandeau d'en-tête des pages intérieures */
+export function pageHero({ kicker, title, intro = "", crumbs = [], image = "" }) {
+  return `<section class="phero${image ? " phero-img" : ""}">
+  ${image ? `<div class="phero-bg" data-parallax>${img(image, "", { eager: true })}</div>` : ""}
+  <div class="wrap phero-in">
+    <nav class="crumbs" aria-label="Fil d'Ariane"><ol>${crumbs
+      .map((c, i) => (c.href ? `<li><a href="${c.href}">${esc(c.label)}</a></li>` : `<li><span aria-current="page">${esc(c.label)}</span></li>`))
+      .join("")}</ol></nav>
+    ${kicker ? `<p class="kicker">${esc(kicker)}</p>` : ""}
+    <h1 class="phero-title" data-split>${title}</h1>
+    ${intro ? `<p class="phero-intro">${esc(intro)}</p>` : ""}
+  </div>
+</section>`;
+}

@@ -1,0 +1,34 @@
+/* ============================================================
+   07 · MOUVEMENT — états de départ des animations
+   Les éléments ne sont masqués QUE si JavaScript est actif ET que
+   l'utilisateur n'a pas demandé à réduire les animations (classe .motion).
+   Sécurité : si le script ne démarre pas, tout réapparaît après 2,5 s.
+   ============================================================ */
+.motion [data-reveal] { opacity: 0; transform: translateY(28px); }
+.motion .is-in[data-reveal] { opacity: 1; transform: none; transition: opacity 0.9s var(--ease), transform 1s var(--ease); }
+.motion [data-split] .sw { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+.motion [data-split] .sw > span { display: inline-block; transform: translateY(105%); }
+.motion [data-split].is-in .sw > span { transform: none; transition: transform 1s var(--ease); transition-delay: calc(var(--d, 0) * 45ms); }
+
+/* Hero : animation CSS immédiate (pas d'attente du script, bon pour le chargement) */
+.motion .hero-title .line > span { animation: rise 1.2s var(--ease) both; }
+.motion .hero-title .line:nth-child(2) > span { animation-delay: 0.12s; }
+.motion .hero-title .line:nth-child(3) > span { animation-delay: 0.24s; }
+.motion .hero-kicker, .motion .hero-rotator, .motion .hero-sub, .motion .hero-cta { animation: fadeUp 1s var(--ease) both; }
+.motion .hero-kicker { animation-delay: 0.05s; } .motion .hero-rotator { animation-delay: 0.45s; }
+.motion .hero-sub { animation-delay: 0.55s; } .motion .hero-cta { animation-delay: 0.65s; }
+.motion .hero-frame { animation: unveil 1.5s 0.2s var(--ease-in-out) both; }
+.motion .seal { animation: pop 1s 0.9s var(--ease) both; }
+@keyframes rise { from { transform: translateY(105%); } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } }
+@keyframes unveil { from { clip-path: inset(100% 0 0 0 round 220px 220px 4px 4px); } to { clip-path: inset(0 0 0 0 round 220px 220px 4px 4px); } }
+@keyframes pop { from { opacity: 0; transform: scale(0.6) rotate(-30deg); } }
+
+/* Filet de sécurité si le JavaScript ne s'exécute pas */
+.motion:not(.js-ready) [data-reveal], .motion:not(.js-ready) [data-split] .sw > span { animation: failsafe 0s 2.5s forwards; }
+@keyframes failsafe { to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  .seal-text { animation: none; }
+}
