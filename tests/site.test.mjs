@@ -134,6 +134,8 @@ for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
   ok((await ddBtn.getAttribute("aria-expanded")) === "false" && (await page.evaluate(() => document.activeElement?.classList.contains("dd-btn"))), "Drop Down Menu : Échap ferme et rend le focus");
   await page.locator(".dd").hover(); await page.waitForTimeout(200);
   ok(await page.locator("#dd-exp").isVisible(), "Drop Down Menu : s'ouvre au survol de la souris");
+  const dd = await page.locator("#dd-exp").evaluate((p) => { const r = p.getBoundingClientRect(); return [...p.querySelectorAll("a")].every((a) => { const q = a.getBoundingClientRect(); return q.left >= r.left - 1 && q.right <= r.right + 1 && q.bottom <= r.bottom + 1; }) && r.right <= innerWidth; });
+  ok(dd, "Drop Down Menu : les 4 expertises tiennent dans le panneau (rien ne déborde)");
   await page.mouse.move(5, 500); await page.waitForTimeout(400);
   await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(500);
   ok((await page.locator(".day-slide, .day-dial, [data-day-pause]").count()) === 0, "Ouverture : plus de défilement matin / midi / soir, ni cadran");

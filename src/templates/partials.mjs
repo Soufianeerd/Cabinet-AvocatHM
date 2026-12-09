@@ -17,7 +17,8 @@ import { moments } from "../data/parcours.mjs";
 
 /* ---------- 1. OUTILS ---------- */
 export const esc = (s = "") =>
-  String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c])
+    .replace(/ ([:;?!»])/g, "\u00a0$1").replace(/« /g, "«\u00a0"); // espaces insécables à la française
 
 /** Lit largeur/hauteur d'un fichier WebP (pour éviter les sauts de mise en page). */
 function webpSize(file) {

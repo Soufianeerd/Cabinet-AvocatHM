@@ -15,7 +15,7 @@ const arrow = `<svg class="ico-arrow" viewBox="0 0 24 24" aria-hidden="true"><pa
 const ctaBand = (t = "Un premier échange ?", d = "Décrivez votre situation en quelques lignes : le cabinet vous indique comment il peut vous aider.") => `
 <section class="cta-band">
   <div class="wrap cta-band-in" data-reveal>
-    <h2 class="h2">${t}</h2><p>${d}</p>
+    <h2 class="h2">${esc(t)}</h2><p>${esc(d)}</p>
     <a class="btn btn-brass" href="/#contact" data-magnetic><span>Prendre rendez-vous</span>${arrow}</a>
   </div>
 </section>`;

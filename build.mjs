@@ -56,7 +56,8 @@ const articles = fs
       excerpt: data.excerpt || "",
       image: IMAGES.has(data.image) ? data.image : "bibliotheque",
       draft: data.draft === true,
-      html: marked.parse(content),
+      // espaces insécables avant : ; ? ! dans le texte (pas dans les balises)
+      html: marked.parse(content).replace(/>([^<]+)</g, (m, t) => `>${t.replace(/ ([:;?!»])/g, "\u00a0$1")}<`),
       minutes: Math.max(1, Math.round(content.split(/\s+/).length / 220)),
     };
   })
