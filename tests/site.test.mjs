@@ -125,6 +125,8 @@ for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
   await page.evaluate(() => scrollTo(0, 4000)); await page.waitForTimeout(700);
   const hb = await page.locator("[data-header]").boundingBox();
   ok(hb.y >= -1 && (await page.locator("[data-header]").getAttribute("class")).includes("is-solid"), "Sticky Nav : l'en-tête reste visible et se resserre après défilement");
+  const lignes = await page.$$eval(".nav > ul > li > .nav-link, .header-cta", (l) => l.map((el) => { const t = [...el.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim()); const rg = document.createRange(); rg.selectNodeContents(t); const q = rg.getBoundingClientRect(); return Math.round(q.top + q.height / 2); }));
+  ok(new Set(lignes).size === 1, `Menu : tous les mots alignés sur la même ligne, « Expertises » compris (${lignes.join(", ")})`);
   const ddBtn = page.locator(".dd-btn");
   await ddBtn.focus(); await page.keyboard.press("Enter");
   ok((await ddBtn.getAttribute("aria-expanded")) === "true" && (await page.locator("#dd-exp").isVisible()), "Drop Down Menu : « Expertises » s'ouvre au clavier");

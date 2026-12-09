@@ -19,9 +19,11 @@
 .brand { display: flex; align-items: center; gap: 0.8rem; text-decoration: none; min-height: 44px; margin-right: auto; }
 .brand-mono { width: 44px; height: 44px; }
 .brand-name { font-family: var(--serif); font-size: 1.55rem; white-space: nowrap; }
-.nav > ul { display: flex; gap: 2rem; }
-.nav-link { position: relative; text-decoration: none; font-size: 0.95rem; padding-block: 0.6rem; }
-.nav-link::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0.25rem; height: 1px; background: var(--brass); transform: scaleX(0); transform-origin: right; transition: transform 0.45s var(--ease); }
+.nav > ul { display: flex; align-items: center; gap: 2rem; }
+.nav > ul > li { display: flex; align-items: center; }
+/* Tous les liens du menu (et le bouton « Expertises ») ont exactement la même boîte : même hauteur, même ligne de base */
+.nav-link { position: relative; display: inline-flex; align-items: center; height: 44px; padding: 0; margin: 0; text-decoration: none; font-size: 0.95rem; line-height: 1; }
+.nav-link::after { content: ""; position: absolute; left: 0; right: 0; bottom: 6px; height: 1px; background: var(--brass); transform: scaleX(0); transform-origin: right; transition: transform 0.45s var(--ease); }
 .nav-link:hover::after, .nav-link:focus-visible::after, .nav-link[aria-current]::after { transform: scaleX(1); transform-origin: left; }
 .header-cta { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 40px; padding: 0 1rem; border: 1px solid var(--brass); border-radius: 99px; font-size: 0.88rem; font-weight: 600; color: inherit; text-decoration: none; transition: background 0.3s, color 0.3s; }
 .header-cta .ico-arrow { width: 15px; height: 15px; transition: transform 0.3s var(--ease); }
@@ -30,10 +32,11 @@
 
 /* ---------- Menu déroulant « Expertises » (Drop Down Menu) ---------- */
 .dd { position: relative; }
-.dd-btn { display: inline-flex; align-items: center; gap: 0.4rem; background: none; border: 0; cursor: pointer; color: inherit; font-size: 0.95rem; }
+.dd-btn { gap: 0.4rem; background: none; border: 0; cursor: pointer; color: inherit; font: inherit; font-size: 0.95rem; line-height: 1; }
 .dd-btn svg { width: 11px; height: 8px; fill: none; stroke: currentColor; stroke-width: 1.6; transition: transform 0.4s var(--ease); }
 .dd-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
 .dd-btn[aria-current]::after { transform: scaleX(1); }
+.dd-btn::after { right: calc(11px + 0.4rem); } /* le soulignement s'arrête au mot, pas à la flèche */
 .dd-panel { position: absolute; top: calc(100% + 0.9rem); left: 50%; width: min(40rem, calc(100vw - 2rem)); translate: -50% 0; padding: 0.6rem; line-height: 1.4; border-radius: 14px; background: var(--ivory); color: var(--ink); box-shadow: 0 30px 60px -20px rgb(12 21 41 / 0.45), 0 0 0 1px var(--line); }
 .dd-panel::before { content: ""; position: absolute; top: -1rem; left: 0; right: 0; height: 1rem; }
 .motion .dd-panel { animation: ddIn 0.4s var(--ease) both; }
