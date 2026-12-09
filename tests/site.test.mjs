@@ -1,0 +1,155 @@
+/**
+ * Tests du site construit (dist/) dans un vrai Chrome :
+ *  - aucune erreur JavaScript, aucune requête vers un service tiers
+ *  - formulaire : attributs Netlify, validation en direct, envoi (réponse Netlify simulée)
+ *  - clavier : lien d'évitement, menu mobile, onglets
+ *  - mouvement réduit : contenu entièrement visible
+ *  - accessibilité axe-core (WCAG 2.2 AA) sur toutes les pages, ordinateur + mobile
+ *  - pas de débordement horizontal sur mobile
+ * Lancer : npm run build && npm test   (variable CHROME=chemin de Chrome si besoin)
+ */
+import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+import { chromium } from "playwright";
+import AxeBuilder from "@axe-core/playwright";
+
+const DIST = path.resolve("dist");
+const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".webp": "image/webp", ".png": "image/png", ".svg": "image/svg+xml", ".xml": "application/xml", ".txt": "text/plain", ".yml": "text/yaml" };
+const posts = [];
+const server = http.createServer((req, res) => {
+  if (req.method === "POST") {
+    let b = ""; req.on("data", (c) => (b += c)); req.on("end", () => { posts.push(b); res.writeHead(200).end("ok"); });
+    return;
+  }
+  let p = decodeURIComponent(new URL(req.url, "http://x").pathname);
+  if (p.endsWith("/")) p += "index.html";
+  const file = path.join(DIST, p);
+  if (!file.startsWith(DIST) || !fs.existsSync(file)) { res.writeHead(404, { "Content-Type": TYPES[".html"] }).end(fs.readFileSync(path.join(DIST, "404.html"))); return; }
+  res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" }).end(fs.readFileSync(file));
+}).listen(0);
+const BASE = `http://localhost:${server.address().port}`;
+
+let pass = 0, fail = 0;
+const ok = (c, l) => { if (c) pass++; else fail++; console.log(`${c ? "✔" : "✘"} ${l}`); };
+const browser = await chromium.launch({ executablePath: process.env.CHROME || "/usr/bin/google-chrome", args: ["--no-sandbox"] });
+
+const PAGES = ["/", "/expertises/droit-des-societes/", "/expertises/contrats-droit-commercial/", "/expertises/contentieux-commercial/", "/expertises/arbitrage-mediation/",
+  "/actualites/", ...fs.readdirSync("content/actualites").filter((f) => f.endsWith(".md")).map((f) => `/actualites/${f.replace(".md", "")}/`),
+  "/mentions-legales/", "/confidentialite/", "/cookies/", "/merci/", "/page-inexistante/"];
+
+// ── 1. Erreurs JS, services tiers, débordement mobile ──
+for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+  const ctx = await browser.newContext({ viewport: vp });
+  const page = await ctx.newPage();
+  const errors = [], third = new Set();
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => m.type() === "error" && !m.text().includes("404") && errors.push(m.text()));
+  page.on("request", (r) => { const h = new URL(r.url()).host; if (!h.startsWith("localhost")) third.add(h); });
+  let overflow = [];
+  for (const p of PAGES) {
+    await page.goto(BASE + p, { waitUntil: "load" });
+    await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 700) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 30)); } scrollTo(0, 0); });
+    if (vp.width < 500) {
+      const w = await page.evaluate(() => document.documentElement.scrollWidth);
+      if (w > vp.width + 1) overflow.push(`${p} (${w}px)`);
+    }
+  }
+  ok(errors.length === 0, `${vp.width}px — aucune erreur JavaScript sur ${PAGES.length} pages${errors.length ? " : " + errors.slice(0, 3).join(" | ") : ""}`);
+  ok(third.size === 0, `${vp.width}px — aucune requête vers un service tiers${third.size ? " : " + [...third].join(", ") : ""}`);
+  if (vp.width < 500) ok(overflow.length === 0, `390px — pas de défilement horizontal parasite${overflow.length ? " : " + overflow.join(", ") : ""}`);
+  await ctx.close();
+}
+
+// ── 2. Formulaire (Netlify Forms) ──
+{
+  const html = fs.readFileSync(path.join(DIST, "index.html"), "utf8");
+  ok(/<form name="contact"[^>]*data-netlify="true"[^>]*netlify-honeypot="bot-field"/.test(html) && html.includes('name="form-name" value="contact"'), "Formulaire déclaré pour Netlify Forms (data-netlify, form-name, champ piège)");
+  ok(/action="\/merci\/"/.test(html) && fs.existsSync(path.join(DIST, "merci/index.html")), "Sans JavaScript : envoi classique vers la page /merci/");
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await ctx.newPage();
+  await page.goto(BASE + "/#contact", { waitUntil: "load" });
+  const email = page.getByLabel("E-mail");
+  await email.fill("jeanne@"); await email.press("Tab");
+  ok((await email.getAttribute("aria-invalid")) === "true" && (await email.getAttribute("aria-describedby")).includes("email-err"), "E-mail invalide signalé dès la sortie du champ (aria-invalid + message relié)");
+  ok((await page.locator("[data-live]").innerText()).includes("E-mail"), "Erreur annoncée aux lecteurs d'écran (zone aria-live)");
+  await email.fill("jeanne.test@exemple.fr");
+  ok((await email.getAttribute("aria-invalid")) === "false", "Erreur retirée dès la correction");
+  await page.getByRole("button", { name: "Envoyer ma demande" }).click();
+  ok(await page.evaluate(() => document.activeElement?.matches("[data-summary]")), "Envoi incomplet → récapitulatif des erreurs focalisé");
+  ok((await page.locator("[data-summary] a").count()) === 4, "Récapitulatif : un lien par champ à corriger (4)");
+  ok(!(await page.getByRole("checkbox").isChecked()), "Case de consentement non pré-cochée");
+  await page.getByLabel("Nom et prénom").fill("Jeanne Test");
+  await page.getByLabel("Objet").selectOption("Rendez-vous");
+  await page.getByLabel("Domaine concerné").selectOption("Droit des sociétés");
+  await page.getByLabel("Votre message").fill("Bonjour, je souhaite créer une SAS avec deux associés et rédiger un pacte.");
+  await page.getByRole("checkbox").check();
+  const n0 = posts.length;
+  await page.getByRole("button", { name: "Envoyer ma demande" }).click();
+  await page.getByRole("heading", { name: "Votre demande a bien été envoyée" }).waitFor({ timeout: 5000 });
+  const body = new URLSearchParams(posts[n0] || "");
+  ok(posts.length === n0 + 1 && body.get("form-name") === "contact" && body.get("email") === "jeanne.test@exemple.fr" && body.get("objet") === "Rendez-vous" && body.get("consentement") === "oui" && body.get("bot-field") === "",
+    "Envoi au format Netlify Forms (form-name, champs, consentement, champ piège vide)");
+  ok(await page.evaluate(() => document.activeElement?.matches("[data-done]")), "Confirmation affichée et focalisée");
+  await ctx.close();
+}
+
+// ── 3. Clavier ──
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await ctx.newPage();
+  await page.goto(BASE + "/", { waitUntil: "load" });
+  await page.keyboard.press("Tab");
+  ok(await page.evaluate(() => document.activeElement?.textContent === "Aller au contenu"), "Premier Tab → « Aller au contenu »");
+  const burger = page.locator("[data-burger]");
+  await burger.focus(); await page.keyboard.press("Enter"); await page.waitForTimeout(400);
+  ok((await burger.getAttribute("aria-expanded")) === "true" && (await page.evaluate(() => document.activeElement?.closest("[data-menu]") !== null)), "Menu mobile ouvert au clavier, focus dans le menu");
+  await page.keyboard.press("Escape"); await page.waitForTimeout(800);
+  ok((await burger.getAttribute("aria-expanded")) === "false" && (await page.evaluate(() => document.activeElement?.hasAttribute("data-burger"))) && (await page.locator("[data-menu]").isHidden()), "Échap ferme le menu et rend le focus au bouton");
+  await page.getByRole("tab", { name: "Vision" }).focus(); await page.keyboard.press("ArrowRight");
+  ok((await page.getByRole("tab", { name: "Engagements" }).getAttribute("aria-selected")) === "true" && (await page.locator("#panel-engagements").isVisible()), "Onglets : flèche droite → « Engagements » affiché");
+  const box = await page.locator(".dock-main").boundingBox();
+  ok(box && box.height >= 44, `Bouton d'action mobile ≥ 44 px (${box && Math.round(box.height)} px)`);
+  await ctx.close();
+}
+
+// ── 4. Mouvement réduit ──
+{
+  const ctx = await browser.newContext({ reducedMotion: "reduce" });
+  const page = await ctx.newPage();
+  await page.goto(BASE + "/", { waitUntil: "load" });
+  const hidden = await page.evaluate(() => [...document.querySelectorAll("[data-reveal], .sw > span, .w")].filter((e) => getComputedStyle(e).opacity !== "1").length);
+  ok(!(await page.evaluate(() => document.documentElement.classList.contains("motion"))) && hidden === 0, `Réduire les animations : aucune animation, tout le contenu visible (${hidden} élément masqué)`);
+  await ctx.close();
+}
+
+// ── 5. Sans JavaScript : contenu lisible ──
+{
+  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  const page = await ctx.newPage();
+  await page.goto(BASE + "/", { waitUntil: "load" });
+  ok((await page.locator("#t-cabinet").isVisible()) && (await page.locator(".exp-card").first().isVisible()), "Sans JavaScript : contenu visible");
+  await ctx.close();
+}
+
+// ── 6. Accessibilité axe-core ──
+for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+  const ctx = await browser.newContext({ viewport: vp, reducedMotion: "reduce" });
+  const page = await ctx.newPage();
+  for (const p of PAGES) {
+    await page.goto(BASE + p, { waitUntil: "load" });
+    await page.waitForTimeout(150);
+    const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]).analyze();
+    const h1 = await page.locator("h1").count();
+    const lang = await page.getAttribute("html", "lang");
+    const noAlt = await page.locator("img:not([alt])").count();
+    const v = r.violations.map((x) => `${x.id}(${x.nodes.length}) ${x.nodes[0]?.target}`);
+    ok(!v.length && h1 === 1 && lang === "fr" && !noAlt, `axe ${vp.width}px ${p} — ${v.length} violation(s), ${h1} H1${v.length ? "\n     " + v.join("\n     ") : ""}`);
+  }
+  await ctx.close();
+}
+
+await browser.close();
+server.close();
+console.log(`\n${pass} réussis, ${fail} échoués`);
+process.exit(fail ? 1 : 0);
