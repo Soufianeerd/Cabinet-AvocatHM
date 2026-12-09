@@ -21,5 +21,4 @@ Déjà renseigné (CV et LinkedIn) : photo, langues, e-mail (mansourihager@gmail
 - Positionnement : cabinet à son compte (« Cabinet HM ») — son LinkedIn indique qu'elle cherche aussi une collaboration à partir de janvier 2027
 - Dates du parcours : le site suit son CV (M1 2011–2012, M2 2018–2019), LinkedIn indique d'autres dates
 - Textes des 4 expertises et des FAQ, et les 3 articles « En relecture »
-- Origine des photos de Lyon fournies (droits d'utilisation)
 - Déclarer le site et son nom de domaine à l'Ordre des avocats de Lyon

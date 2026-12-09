@@ -21,7 +21,6 @@ export const site = {
     linkedin: "https://www.linkedin.com/in/hager-mansouri-23897932a/",
     /** Photo de Me Mansouri : déposer le fichier dans src/img/ (ex. "hager-mansouri.webp"). Vide = carte monogramme. */
     photo: "hager-mansouri-portrait",
-    cutout: "hager-mansouri-detour", // photo détourée utilisée en ouverture du site
     languages: "Français, arabe, anglais",
   },
 

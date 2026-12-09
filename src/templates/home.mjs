@@ -58,9 +58,6 @@ export function home({ articles }) {
         ${tel ? `<a class="btn btn-ghost" href="tel:${tel}"><span>Appeler le cabinet</span></a>` : `<a class="btn btn-ghost" href="#expertises"><span>Découvrir les expertises</span></a>`}
       </div>
     </div>
-    <div class="hero-person">
-      ${img(site.lawyer.cutout, `${site.lawyer.fullName}, avocate au Barreau de Lyon`, { eager: true, sizes: "(min-width: 960px) 34vw, 70vw" })}
-    </div>
   </div>
   <div class="wrap day-bar">
     <p class="day-now" aria-live="off"><span class="day-label" data-day-label>${moments[0].label}</span> à Lyon · <span data-day-place>${moments[0].place}</span></p>
