@@ -1,0 +1,21 @@
+{
+  "name": "cabinet-hm",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Site vitrine du Cabinet HM — Me Hager Mansouri, avocate au Barreau de Lyon",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs && npx --yes serve dist -l 4173",
+    "test": "node build.mjs && node tests/site.test.mjs"
+  },
+  "dependencies": {
+    "gsap": "^3.13.0",
+    "lenis": "^1.3.0",
+    "marked": "^16.0.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.0",
+    "playwright": "^1.55.0"
+  }
+}
