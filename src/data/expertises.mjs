@@ -23,6 +23,7 @@ export const expertises = [
       "Pacte d'associés : gouvernance, agrément, sortie des associés",
       "Assemblées générales, approbation des comptes, procès-verbaux",
       "Modifications statutaires : transfert de siège, changement d'objet, de dirigeant",
+      "Formalités de création, de modification et de radiation ; dépôt et protection de marques",
       "Cessions de parts sociales et d'actions",
       "Prévention et gestion des différends entre associés",
     ],

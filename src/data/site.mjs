@@ -20,8 +20,9 @@ export const site = {
     oath: "Décembre 2026",
     linkedin: "https://www.linkedin.com/in/hager-mansouri-23897932a/",
     /** Photo de Me Mansouri : déposer le fichier dans src/img/ (ex. "hager-mansouri.webp"). Vide = carte monogramme. */
-    photo: "",
-    languages: "", // ex. "Français, arabe, anglais"
+    photo: "hager-mansouri-portrait",
+    cutout: "hager-mansouri-detour", // photo détourée utilisée en ouverture du site
+    languages: "Français, arabe, anglais",
   },
 
   contact: {
@@ -30,7 +31,7 @@ export const site = {
     city: "Lyon",
     phoneDisplay: "", // ex. "04 78 00 00 00"
     phoneE164: "", // ex. "+33478000000"
-    email: "", // ex. "contact@cabinet-hm.fr"
+    email: "mansourihager@gmail.com",
     hours: "", // ex. "Du lundi au vendredi, 9 h – 19 h"
   },
 
