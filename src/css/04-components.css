@@ -136,3 +136,9 @@
 .legal dt { font-weight: 600; }
 .legal dd { margin: 0; }
 @media (max-width: 560px) { .legal dl div { grid-template-columns: 1fr; gap: 0.1rem; } }
+
+/* ---------- Tilt Card : carte qui s'incline sous le pointeur, avec reflet lumineux ---------- */
+[data-tilt] { transform-style: preserve-3d; will-change: transform; }
+.tilt-glare { position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit; opacity: 0; transition: opacity 0.4s;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgb(255 255 255 / 0.38), transparent 55%); mix-blend-mode: soft-light; }
+[data-tilt]:hover .tilt-glare { opacity: 1; }

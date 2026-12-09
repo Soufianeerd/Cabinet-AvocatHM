@@ -33,14 +33,23 @@ function webpSize(file) {
 const IMG_DIR = path.resolve("src/img");
 /**
  * IMAGE : <img> responsive. `name` = nom de la photo dans src/img sans « -640.webp ».
- * Trois tailles existent pour chaque photo : 640, 1280 et 2000 px de large.
+ * Chaque photo existe en plusieurs largeurs (ex. -640, -1280, -2000) : elles sont détectées automatiquement.
  */
 export function img(name, alt, { sizes = "100vw", cls = "", eager = false, attrs = "" } = {}) {
-  const { w, h } = webpSize(path.join(IMG_DIR, `${name}-1280.webp`));
-  const srcset = [640, 1280, 2000].map((x) => `/img/${name}-${x}.webp ${x}w`).join(", ");
-  return `<img src="/img/${name}-1280.webp" srcset="${srcset}" sizes="${sizes}" width="${w}" height="${h}" alt="${esc(alt)}"${
+  const widths = fs.readdirSync(IMG_DIR).map((f) => f.match(new RegExp(`^${name}-(\\d+)\\.webp$`))).filter(Boolean).map((m) => +m[1]).sort((a, b) => a - b);
+  if (!widths.length) throw new Error(`Image introuvable : src/img/${name}-<taille>.webp`);
+  const main = widths.find((x) => x >= 1200) || widths[widths.length - 1];
+  const { w, h } = webpSize(path.join(IMG_DIR, `${name}-${main}.webp`));
+  const srcset = widths.map((x) => `/img/${name}-${x}.webp ${x}w`).join(", ");
+  return `<img src="/img/${name}-${main}.webp" srcset="${srcset}" sizes="${sizes}" width="${w}" height="${h}" alt="${esc(alt)}"${
     eager ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"'
   }${cls ? ` class="${cls}"` : ""}${attrs ? " " + attrs : ""}>`;
+}
+
+/** Liste srcset d'une photo (toutes ses largeurs disponibles) */
+export function srcsetOf(name) {
+  return fs.readdirSync(IMG_DIR).map((f) => f.match(new RegExp(`^${name}-(\\d+)\\.webp$`))).filter(Boolean)
+    .map((m) => +m[1]).sort((a, b) => a - b).map((x) => `/img/${name}-${x}.webp ${x}w`).join(", ");
 }
 
 /* ---------- 2. MONOGRAMME : H et M entrelacés (la jambe droite du H = jambe gauche du M) ---------- */
@@ -74,8 +83,7 @@ ${noindex ? '<meta name="robots" content="noindex, follow">' : ""}
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-${pathname === "/" ? '<link rel="preload" as="image" type="image/webp" href="/img/palais-justice-1280.webp" imagesrcset="/img/palais-justice-640.webp 640w, /img/palais-justice-1280.webp 1280w, /img/palais-justice-2000.webp 2000w" imagesizes="(min-width: 960px) 46vw, 100vw">' : ""}
-${heroImage ? `<link rel="preload" as="image" type="image/webp" href="/img/${heroImage}-1280.webp" imagesrcset="/img/${heroImage}-640.webp 640w, /img/${heroImage}-1280.webp 1280w, /img/${heroImage}-2000.webp 2000w" imagesizes="100vw">` : ""}
+${heroImage ? `<link rel="preload" as="image" type="image/webp" href="/img/${heroImage}-1280.webp" imagesrcset="${srcsetOf(heroImage)}" imagesizes="100vw">` : ""}
 <link rel="stylesheet" href="/css/site.css">
 <script>
 /* Active les animations seulement si JavaScript est là et si l'utilisateur ne demande pas moins de mouvement */
@@ -102,13 +110,24 @@ const NAV = [
 
 function header(pathname) {
   const cur = (href) => (href === "/actualites/" && pathname.startsWith("/actualites") ? ' aria-current="page"' : "");
+  const inExp = pathname.startsWith("/expertises/");
+  /* Menu déroulant « Expertises » (Drop Down Menu) : bouton + liste, ouvert au survol, au clic ou au clavier */
+  const dropdown = `<li class="dd" data-dropdown>
+        <button class="nav-link dd-btn" type="button" aria-expanded="false" aria-controls="dd-exp"${inExp ? ' aria-current="true"' : ""}>Expertises<svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></button>
+        <div class="dd-panel" id="dd-exp" hidden>
+          <ul>${expertises
+            .map((e, i) => `<li><a href="/expertises/${e.slug}/"${pathname === `/expertises/${e.slug}/` ? ' aria-current="page"' : ""}><span class="dd-num">0${i + 1}</span><span><b>${esc(e.title)}</b><small>${esc(e.benefit)}</small></span></a></li>`)
+            .join("")}</ul>
+          <a class="dd-all" href="/#expertises">Vue d'ensemble des expertises</a>
+        </div>
+      </li>`;
   return `<a class="skip" href="#contenu">Aller au contenu</a>
 <div class="progress" aria-hidden="true"><span></span></div>
 <header class="site-header" data-header>
   <div class="wrap header-in">
     <a class="brand" href="/" aria-label="Cabinet HM — accueil">${monogram("brand-mono")}<span class="brand-name">Cabinet HM</span></a>
     <nav class="nav" aria-label="Navigation principale">
-      <ul>${NAV.map(([h, l]) => `<li><a class="nav-link" href="${h}"${cur(h)}>${l}</a></li>`).join("")}</ul>
+      <ul>${NAV.map(([h, l]) => (h === "/#expertises" ? dropdown : `<li><a class="nav-link" href="${h}"${cur(h)}>${l}</a></li>`)).join("")}</ul>
     </nav>
     <a class="btn btn-brass header-cta" href="/#contact"><span>Prendre rendez-vous</span></a>
     <button class="burger" type="button" aria-expanded="false" aria-controls="menu" data-burger>
@@ -118,7 +137,9 @@ function header(pathname) {
 </header>
 <div class="menu" id="menu" hidden data-menu>
   <nav aria-label="Navigation principale (mobile)">
-    <ol>${NAV.map(([h, l], i) => `<li><a href="${h}"${cur(h)}><small>0${i + 1}</small>${l}</a></li>`).join("")}</ol>
+    <ol>${NAV.map(([h, l], i) => `<li><a href="${h}"${cur(h)}><small>0${i + 1}</small>${l}</a>${
+      h === "/#expertises" ? `<ul class="menu-sub">${expertises.map((e) => `<li><a href="/expertises/${e.slug}/">${esc(e.title)}</a></li>`).join("")}</ul>` : ""
+    }</li>`).join("")}</ol>
   </nav>
   <p class="menu-foot">${esc(site.lawyer.fullName)} · ${esc(site.lawyer.role)}</p>
 </div>`;
@@ -135,7 +156,8 @@ function footer() {
     `<li><a href="/#contact">Formulaire de contact</a></li>`,
     `<li><a href="${site.lawyer.linkedin}" target="_blank" rel="noopener">LinkedIn<span class="sr-only"> (nouvel onglet)</span></a></li>`,
   ].join("");
-  return `<footer class="site-footer">
+  return `<footer class="site-footer has-bg">
+  <div class="sec-bg" aria-hidden="true"><div class="sec-bg-img">${img("lyon-nuit", "")}</div></div>
   <div class="wrap">
     <div class="foot-cta" data-reveal>
       <p class="foot-kicker">Une question, un projet, un différend ?</p>

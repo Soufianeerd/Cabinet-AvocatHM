@@ -7,8 +7,10 @@
    Sommaire
     0. Réglages communs
     1. Défilement fluide (Lenis) + liens d'ancre
-    2. En-tête, barre de progression, barre d'actions mobile
+    2. Sticky Nav : en-tête fixe, section active, progression, barre mobile
+    2 bis. Drop Down Menu « Expertises »
     3. Menu mobile plein écran
+    3 bis. Lyon de l'aube à la nuit (photos du hero)      [data-day]
     4. Titres qui se dévoilent mot à mot   [data-split]
     5. Apparitions au défilement            [data-reveal]
     6. Mot qui change dans le hero          [data-rotator]
@@ -19,9 +21,9 @@
    11. Onglets Vision / Engagements / Valeurs [data-tabs]
    12. Expertises en défilement horizontal  [data-hscroll]
    13. Arc Lyon ↔ Casablanca                [data-bridge]
-   14. Cartes « Méthode » qui s'empilent    .stack-card
+   14. Ligne des étapes « Méthode »        [data-method]
    15. Frise du parcours                    [data-timeline]
-   16. Cartes inclinables + boutons aimantés [data-tilt] [data-magnetic]
+   16. Tilt Card (inclinaison + reflet) + boutons aimantés [data-tilt] [data-magnetic]
    17. FAQ animée                           .faq details
    18. Formulaire de contact (Netlify Forms) [data-form]
 
@@ -73,24 +75,50 @@
     history.pushState(null, "", url.hash);
   });
 
-  /* ---------- 2. EN-TÊTE, PROGRESSION, BARRE MOBILE ---------- */
+  /* ---------- 2. STICKY NAV ---------- */
   const header = $("[data-header]");
   const bar = $(".progress span");
   const dock = $(".dock");
-  let lastY = 0;
   const onScroll = () => {
     const y = window.scrollY;
     const max = document.documentElement.scrollHeight - innerHeight;
-    header.classList.toggle("is-solid", y > 40);
-    header.classList.toggle("is-hidden", y > 320 && y > lastY && !document.body.classList.contains("menu-open"));
+    header.classList.toggle("is-solid", y > 40); // fond crème + hauteur réduite une fois la page défilée
     if (bar) bar.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
     if (dock) dock.classList.toggle("is-visible", y > innerHeight * 0.6);
-    lastY = y;
   };
   addEventListener("scroll", onScroll, { passive: true });
   onScroll();
-  // Le header redevient visible dès qu'un élément y reçoit le focus clavier
-  header.addEventListener("focusin", () => header.classList.remove("is-hidden"));
+  // Section active : le lien du menu correspondant est souligné (accueil uniquement)
+  if (location.pathname === "/" && "IntersectionObserver" in window) {
+    const links = $$('.nav a.nav-link[href^="/#"], .nav .dd-btn');
+    const targetOf = (l) => (l.classList.contains("dd-btn") ? "expertises" : l.getAttribute("href").slice(2));
+    const spy = new IntersectionObserver((entries) => entries.forEach((en) => {
+      if (!en.isIntersecting) return;
+      links.forEach((l) => (targetOf(l) === en.target.id ? l.setAttribute("aria-current", "location") : l.getAttribute("aria-current") === "location" && l.removeAttribute("aria-current")));
+    }), { rootMargin: "-45% 0px -50% 0px" });
+    links.forEach((l) => { const s = document.getElementById(targetOf(l)); if (s) spy.observe(s); });
+  }
+
+  /* ---------- 2 bis. DROP DOWN MENU « EXPERTISES » ---------- */
+  $$("[data-dropdown]").forEach((dd) => {
+    const btn = $(".dd-btn", dd), panel = $(".dd-panel", dd);
+    let timer;
+    const open = () => { clearTimeout(timer); panel.hidden = false; btn.setAttribute("aria-expanded", "true"); };
+    const close = (focusBtn = false) => { panel.hidden = true; btn.setAttribute("aria-expanded", "false"); if (focusBtn) btn.focus(); };
+    btn.addEventListener("click", () => (panel.hidden ? open() : close()));
+    if (FINE) {
+      dd.addEventListener("pointerenter", open);
+      dd.addEventListener("pointerleave", () => (timer = setTimeout(close, 180)));
+    }
+    dd.addEventListener("keydown", (e) => {
+      const items = $$("a", panel);
+      const i = items.indexOf(document.activeElement);
+      if (e.key === "Escape" && !panel.hidden) { e.preventDefault(); close(true); }
+      if (e.key === "ArrowDown") { e.preventDefault(); open(); items[Math.min(i + 1, items.length - 1)].focus(); }
+      if (e.key === "ArrowUp" && i > -1) { e.preventDefault(); i === 0 ? btn.focus() : items[i - 1].focus(); }
+    });
+    dd.addEventListener("focusout", (e) => { if (!dd.contains(e.relatedTarget)) close(); });
+  });
 
   /* ---------- 3. MENU MOBILE ---------- */
   const burger = $("[data-burger]");
@@ -126,6 +154,49 @@
       else if (!e.shiftKey && i === items.length - 1) { e.preventDefault(); items[0].focus(); }
     }
   });
+
+  /* ---------- 3 bis. LYON DE L'AUBE À LA NUIT ----------
+     Huit photos de Lyon (aube → nuit) se succèdent en fond du hero. Le défilement démarre
+     sur le moment réel de la journée à Lyon, avance toutes les 6 s, et peut être mis en pause
+     (obligatoire pour un contenu qui bouge seul plus de 5 s). Clic sur un moment = affichage direct. */
+  const day = $("[data-day]");
+  if (day) {
+    const slides = $$(".day-slide", day);
+    const ticks = $$("[data-day-go]", day);
+    const label = $("[data-day-label]", day), place = $("[data-day-place]", day);
+    const prog = $("[data-day-progress]", day);
+    const pauseBtn = $("[data-day-pause]", day);
+    // Libellés, lieux et heures de début : définis dans src/data/parcours.mjs (moments)
+    const names = ticks.map((t) => t.dataset.label);
+    const places = ticks.map((t) => t.dataset.place);
+    const starts = ticks.map((t) => +t.dataset.from);
+    let cur = 0, paused = !MOTION, timer = null;
+    const loadImg = (s) => { const im = $("img[data-src]", s); if (im) { im.srcset = im.dataset.srcset; im.src = im.dataset.src; im.removeAttribute("data-src"); } };
+    const show = (i) => {
+      cur = (i + slides.length) % slides.length;
+      loadImg(slides[cur]); loadImg(slides[(cur + 1) % slides.length]);
+      slides.forEach((s, k) => s.classList.toggle("is-on", k === cur));
+      ticks.forEach((t, k) => t.setAttribute("aria-pressed", k === cur));
+      label.textContent = names[cur]; place.textContent = places[cur];
+      if (prog) prog.style.width = `${(cur / (slides.length - 1)) * 100}%`;
+    };
+    const run = () => { clearInterval(timer); if (!paused) timer = setInterval(() => show(cur + 1), 6000); };
+    ticks.forEach((t, k) => t.addEventListener("click", () => { show(k); run(); }));
+    pauseBtn?.addEventListener("click", () => {
+      paused = !paused;
+      pauseBtn.setAttribute("aria-pressed", paused);
+      $("[data-day-pause-label]", day).textContent = paused ? "Reprendre le défilement des photos" : "Mettre en pause le défilement des photos";
+      run();
+    });
+    // Moment réel à Lyon (heure de Paris)
+    const parts = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", hour: "numeric", minute: "numeric", hour12: false }).formatToParts(new Date());
+    const h = +parts.find((p) => p.type === "hour").value + +parts.find((p) => p.type === "minute").value / 60;
+    let now = starts.length - 1;
+    starts.forEach((s, k) => { if (h >= s) now = k; });
+    if (h < starts[0]) now = starts.length - 1;
+    const start = () => { if (now !== 0) show(now); run(); };
+    if (document.readyState === "complete") start(); else addEventListener("load", start, { once: true });
+  }
 
   /* ---------- 4. TITRES MOT À MOT ---------- */
   $$("[data-split]").forEach((el) => {
@@ -296,37 +367,31 @@
     gsap.from($(".city-b", bridge), { xPercent: 30, opacity: 0, rotate: 4, scrollTrigger: { ...st, end: "center 55%" } });
   }
 
-  /* ---------- 14. CARTES « MÉTHODE » QUI S'EMPILENT ---------- */
-  const cards = $$(".stack-card");
-  ScrollTrigger.matchMedia({
-    "(min-width: 761px)": () => cards.forEach((card, i) => {
-      if (i === cards.length - 1) return;
-      gsap.to(card, {
-        scale: 0.92 + i * 0.015, filter: "brightness(0.85)", ease: "none",
-        scrollTrigger: { trigger: cards[i + 1], start: "top bottom", end: "top 25%", scrub: true },
-      });
-    }),
-  });
+  /* ---------- 14. LIGNE DES ÉTAPES « MÉTHODE » ---------- */
+  const fill = $("[data-steps-fill]");
+  if (fill) gsap.to(fill, { scaleX: 1, ease: "none", scrollTrigger: { trigger: "[data-method] .steps", start: "top 80%", end: "bottom 60%", scrub: true } });
 
   /* ---------- 15. FRISE DU PARCOURS ---------- */
-  const tl = $("[data-timeline]");
-  if (tl) {
+  $$("[data-timeline]").forEach((tl) => {
     gsap.to($("[data-timeline-fill]", tl), { scaleY: 1, ease: "none", scrollTrigger: { trigger: tl, start: "top 65%", end: "bottom 65%", scrub: true } });
     $$("[data-tl]", tl).forEach((item) => {
       gsap.from(item, { x: 40, opacity: 0, duration: 0.9, ease: "power3.out", scrollTrigger: { trigger: item, start: "top 85%", once: true } });
       ScrollTrigger.create({ trigger: item, start: "top 65%", onToggle: (s) => item.classList.toggle("is-active", s.isActive || s.progress === 1), onLeave: () => item.classList.add("is-active"), onLeaveBack: () => item.classList.remove("is-active") });
     });
-  }
+  });
 
   /* ---------- 16. CARTES INCLINABLES & BOUTONS AIMANTÉS (souris uniquement) ---------- */
   if (FINE) {
+    // Tilt Card : la carte suit le pointeur en 3D, un reflet lumineux suit la souris, retour élastique
     $$("[data-tilt]").forEach((el) => {
+      const glareEl = $(".tilt-glare", el);
       el.addEventListener("pointermove", (e) => {
         const r = el.getBoundingClientRect();
         const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-        gsap.to(el, { rotateY: x * 10, rotateX: -y * 10, duration: 0.6, ease: "power3.out" });
+        gsap.to(el, { rotateY: x * 12, rotateX: -y * 12, scale: 1.02, transformPerspective: 900, duration: 0.5, ease: "power3.out" });
+        if (glareEl) { el.style.setProperty("--gx", `${(x + 0.5) * 100}%`); el.style.setProperty("--gy", `${(y + 0.5) * 100}%`); }
       });
-      el.addEventListener("pointerleave", () => gsap.to(el, { rotateX: 0, rotateY: 0, duration: 0.9, ease: "elastic.out(1, 0.5)" }));
+      el.addEventListener("pointerleave", () => gsap.to(el, { rotateX: 0, rotateY: 0, scale: 1, duration: 1, ease: "elastic.out(1, 0.45)" }));
     });
     $$("[data-magnetic]").forEach((el) => {
       el.addEventListener("pointermove", (e) => {

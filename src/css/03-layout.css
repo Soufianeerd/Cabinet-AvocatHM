@@ -14,7 +14,7 @@
   transition: transform 0.5s var(--ease), background-color 0.4s, color 0.4s, box-shadow 0.4s, height 0.4s;
 }
 .site-header.is-solid { background: rgb(246 241 231 / 0.92); color: var(--ink); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 1px 0 var(--line); --header-h: 70px; }
-.site-header.is-hidden { transform: translateY(-105%); }
+/* Sticky Nav : l'en-tête reste toujours visible et se resserre au défilement */
 .header-in { height: 100%; display: flex; align-items: center; gap: 2rem; }
 .brand { display: flex; align-items: center; gap: 0.8rem; text-decoration: none; min-height: 44px; margin-right: auto; }
 .brand-mono { width: 44px; height: 44px; }
@@ -24,6 +24,23 @@
 .nav-link::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0.25rem; height: 1px; background: var(--brass); transform: scaleX(0); transform-origin: right; transition: transform 0.45s var(--ease); }
 .nav-link:hover::after, .nav-link:focus-visible::after, .nav-link[aria-current]::after { transform: scaleX(1); transform-origin: left; }
 .header-cta { min-height: 46px; padding-inline: 1.3rem; font-size: 0.92rem; }
+
+/* ---------- Menu déroulant « Expertises » (Drop Down Menu) ---------- */
+.dd { position: relative; }
+.dd-btn { display: inline-flex; align-items: center; gap: 0.4rem; background: none; border: 0; cursor: pointer; color: inherit; font-size: 0.95rem; }
+.dd-btn svg { width: 11px; height: 8px; fill: none; stroke: currentColor; stroke-width: 1.6; transition: transform 0.4s var(--ease); }
+.dd-btn[aria-expanded="true"] svg { transform: rotate(180deg); }
+.dd-btn[aria-current]::after { transform: scaleX(1); }
+.dd-panel { position: absolute; top: calc(100% + 0.9rem); left: 50%; width: 27rem; translate: -50% 0; padding: 0.6rem; border-radius: 14px; background: var(--ivory); color: var(--ink); box-shadow: 0 30px 60px -20px rgb(12 21 41 / 0.45), 0 0 0 1px var(--line); }
+.dd-panel::before { content: ""; position: absolute; top: -1rem; left: 0; right: 0; height: 1rem; }
+.motion .dd-panel { animation: ddIn 0.4s var(--ease) both; }
+@keyframes ddIn { from { opacity: 0; transform: translateY(-10px) scale(0.98); } }
+.dd-panel a { display: flex; gap: 0.9rem; padding: 0.8rem 0.9rem; border-radius: 10px; text-decoration: none; transition: background 0.25s; }
+.dd-panel a:hover, .dd-panel a:focus-visible, .dd-panel a[aria-current] { background: var(--ivory-2); }
+.dd-num { font-family: var(--serif); color: var(--brass-dk); padding-top: 0.1rem; }
+.dd-panel b { display: block; font-family: var(--serif); font-weight: 400; font-size: 1.15rem; }
+.dd-panel small { display: block; font-size: 0.85rem; color: var(--muted); line-height: 1.4; margin-top: 0.15rem; }
+.dd-all { justify-content: center; margin-top: 0.3rem; border-top: 1px solid var(--line); border-radius: 0 0 10px 10px !important; font-weight: 600; font-size: 0.9rem; color: var(--royal); }
 
 /* Monogramme */
 .mono .mono-frame { fill: none; stroke: var(--brass); stroke-width: 2; }
@@ -46,7 +63,11 @@
 }
 .menu.is-open { clip-path: circle(150% at calc(100% - 48px) 42px); }
 .menu[hidden] { display: none; }
+.menu { overflow-y: auto; justify-content: flex-start; }
 .menu ol li { overflow: hidden; border-bottom: 1px solid var(--line-dk); }
+.menu .menu-sub { padding: 0 0 0.8rem 2.2rem; }
+.menu .menu-sub li { border: 0; }
+.menu .menu-sub a { font-family: var(--sans); font-size: 1rem; padding: 0.45rem 0; color: var(--muted-dk); }
 .menu a { display: flex; align-items: baseline; gap: 1rem; padding: 0.7rem 0; font-family: var(--serif); font-size: clamp(2rem, 9vw, 3.2rem); text-decoration: none; transform: translateY(110%); transition: transform 0.7s var(--ease); }
 .menu a small { font-family: var(--sans); font-size: 0.8rem; color: var(--brass-lt); }
 .menu.is-open a { transform: none; }
@@ -64,7 +85,8 @@ body.menu-open .site-header { color: var(--ivory); background: transparent; box-
 }
 
 /* ---------- Pied de page ---------- */
-.site-footer { background: var(--ink-2); color: var(--ivory); padding-top: var(--section); overflow: hidden; }
+.site-footer { background: var(--ink-2); color: var(--ivory); padding-top: var(--section); }
+.site-footer .sec-bg::after { background: linear-gradient(180deg, rgb(12 21 41 / 0.95), rgb(12 21 41 / 0.82) 60%, rgb(12 21 41 / 0.7)); }
 .foot-cta { border-bottom: 1px solid var(--line-dk); padding-bottom: clamp(3rem, 7vw, 6rem); }
 .foot-kicker { color: var(--brass-lt); font-size: 0.85rem; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 700; }
 .foot-big { display: inline-flex; align-items: center; gap: 1.5rem; font-family: var(--serif); font-size: clamp(2.6rem, 1rem + 7vw, 7.5rem); line-height: 1; text-decoration: none; }

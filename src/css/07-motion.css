@@ -17,18 +17,16 @@
 .motion .hero-kicker, .motion .hero-rotator, .motion .hero-sub, .motion .hero-cta { animation: fadeUp 1s var(--ease) both; }
 .motion .hero-kicker { animation-delay: 0.05s; } .motion .hero-rotator { animation-delay: 0.45s; }
 .motion .hero-sub { animation-delay: 0.55s; } .motion .hero-cta { animation-delay: 0.65s; }
-.motion .hero-frame { animation: unveil 1.5s 0.2s var(--ease-in-out) both; }
-.motion .seal { animation: pop 1s 0.9s var(--ease) both; }
+.motion .hero-person img { animation: personIn 1.4s 0.25s var(--ease) both; }
+.motion .day-bar { animation: fadeUp 1s 0.8s var(--ease) both; }
 @keyframes rise { from { transform: translateY(105%); } }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } }
-@keyframes unveil { from { clip-path: inset(100% 0 0 0 round 220px 220px 4px 4px); } to { clip-path: inset(0 0 0 0 round 220px 220px 4px 4px); } }
-@keyframes pop { from { opacity: 0; transform: scale(0.6) rotate(-30deg); } }
+@keyframes personIn { from { opacity: 0; transform: translateY(40px) scale(0.97); } }
 
 /* Filet de sécurité si le JavaScript ne s'exécute pas */
-.motion:not(.js-ready) [data-reveal], .motion:not(.js-ready) [data-split] .sw > span { animation: failsafe 0s 2.5s forwards; }
-@keyframes failsafe { to { opacity: 1; transform: none; } }
+.motion:not(.js-ready) [data-reveal], .motion:not(.js-ready) [data-reveal] > img, .motion:not(.js-ready) [data-reveal] figcaption, .motion:not(.js-ready) [data-split] .sw > span { animation: failsafe 0s 2.5s forwards; }
+@keyframes failsafe { to { opacity: 1; transform: none; clip-path: inset(0 0 0 0); } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
-  .seal-text { animation: none; }
 }

@@ -193,7 +193,8 @@ ${pageHero({ title: "Mentions légales", crumbs: [{ href: "/", label: "Accueil" 
   <h2>Propriété intellectuelle</h2>
   <p>Les textes, le monogramme et l'identité visuelle du Cabinet HM sont protégés. Les articles ont une vocation d'information générale et ne constituent pas une consultation juridique.</p>
   <h2>Crédits photographiques</h2>
-  <p>Photographies Unsplash (licence Unsplash), retouchées aux couleurs du cabinet :</p>
+  <p>Portrait de Me Hager Mansouri et photographies de Lyon aux différents moments de la journée : fournis par le cabinet.</p>
+  <p>Autres photographies Unsplash (licence Unsplash), retouchées aux couleurs du cabinet :</p>
   <ul>${credits.map(([s, a, u]) => `<li>${esc(s)} — <a href="${u}" target="_blank" rel="noopener">${esc(a)}<span class="sr-only"> (nouvel onglet)</span></a></li>`).join("")}</ul>
 </div>`;
   return page({ title: "Mentions légales", description: "Mentions légales du site du Cabinet HM, avocate au Barreau de Lyon.", pathname: "/mentions-legales/", body });
