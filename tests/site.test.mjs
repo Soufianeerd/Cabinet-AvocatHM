@@ -37,7 +37,7 @@ const ok = (c, l) => { if (c) pass++; else fail++; console.log(`${c ? "✔" : "�
 const browser = await chromium.launch({ executablePath: process.env.CHROME || "/usr/bin/google-chrome", args: ["--no-sandbox"] });
 /* Le sceau d'ouverture ne s'affiche qu'une fois par visite : on le considère déjà vu, sauf dans son propre test */
 const _newContext = browser.newContext.bind(browser);
-browser.newContext = async (opts = {}) => { const { seal, ...o } = opts; const c = await _newContext(o); if (!seal) await c.addInitScript(() => { try { sessionStorage.setItem("hm-seal", "1"); } catch {} }); return c; };
+browser.newContext = async (opts = {}) => { const { seal, ...o } = opts; const c = await _newContext(o); if (!seal) await c.addInitScript(() => { try { sessionStorage.setItem("hm-seal", "skip"); } catch {} }); return c; };
 
 const PAGES = ["/", "/expertises/droit-des-societes/", "/expertises/contrats-droit-commercial/", "/expertises/contentieux-commercial/", "/expertises/arbitrage-mediation/",
   "/actualites/", ...fs.readdirSync("content/actualites").filter((f) => f.endsWith(".md")).map((f) => `/actualites/${f.replace(".md", "")}/`),
@@ -136,10 +136,12 @@ for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
   const page = await ctx.newPage();
   await page.goto(BASE + "/", { waitUntil: "commit" }); await page.waitForTimeout(400);
   ok(await page.locator(".splash").isVisible(), "Ouverture : logo sur rideau vert à l'arrivée sur le site");
-  await page.waitForTimeout(2600);
-  ok((await page.locator("[data-seal]").count()) === 0, "Ouverture : retirée après ≈ 2,3 s, le site est utilisable");
+  await page.waitForTimeout(4900);
+  ok((await page.locator("[data-seal]").count()) === 0, "Ouverture : retirée après ≈ 4,3 s, le site est utilisable");
+  await page.reload({ waitUntil: "commit" }); await page.waitForTimeout(400);
+  ok(await page.locator(".splash").isVisible(), "Ouverture : rejouée à chaque rechargement de l'accueil");
   await page.goto(BASE + "/actualites/", { waitUntil: "load" }); await page.waitForTimeout(200);
-  ok(!(await page.locator(".splash").isVisible()), "Ouverture : pas rejoué en changeant de page (une fois par visite)");
+  ok(!(await page.locator(".splash").isVisible()), "Ouverture : réservée à l'accueil (pas sur les autres pages)");
   {
     const html = fs.readFileSync(path.join(DIST, "index.html"), "utf8");
     ok(["voile", "hm", "typographie", "laurier"].every((n) => fs.existsSync(path.join(DIST, "splash", n + ".webp"))) && fs.existsSync(path.join(DIST, "js/splash.js")), "Ouverture 3D : 4 calques (voile, HM, typographie, laurier) + moteur WebGL");

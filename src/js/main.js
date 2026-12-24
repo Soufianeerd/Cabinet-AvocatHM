@@ -41,11 +41,13 @@
      Sans WebGL (ou si le chargement traîne), une version CSS de secours joue la même chorégraphie.
      Un clic ou une touche passe l'animation. */
   const seal = document.querySelector("[data-seal]");
+  // Retour sur l'accueil avec le bouton « Précédent » : on recharge pour rejouer l'ouverture
+  if (location.pathname === "/") addEventListener("pageshow", (e) => { if (e.persisted && root.classList.contains("motion")) location.reload(); });
   if (seal && getComputedStyle(seal).display !== "none") {
     let gl = null, finished = false;
     const finish = () => { if (finished) return; finished = true; root.classList.add("seal-skip"); seal.remove(); removeEventListener("keydown", skip); };
     const skip = () => { gl ? gl.skip() : finish(); };
-    const fallback = () => { if (gl || finished) return; seal.classList.add("is-css"); setTimeout(finish, 2400); };
+    const fallback = () => { if (gl || finished) return; seal.classList.add("is-css"); setTimeout(finish, 4300); };
     seal.addEventListener("click", skip);
     addEventListener("keydown", skip, { once: true });
     const timer = setTimeout(fallback, 1600);   // la 3D a 1,6 s pour être prête, sinon version CSS

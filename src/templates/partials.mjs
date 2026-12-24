@@ -108,7 +108,9 @@ ${heroImage ? `<link rel="preload" as="image" type="image/webp" href="/img/${her
 document.documentElement.classList.add("js");
 if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("motion");
 /* Écran d'ouverture (logo + laurier) : une seule fois par visite, jamais si l'utilisateur demande moins de mouvement */
-try { if (sessionStorage.getItem("hm-seal") || !document.documentElement.classList.contains("motion")) document.documentElement.classList.add("seal-done"); else sessionStorage.setItem("hm-seal", "1"); } catch (e) { document.documentElement.classList.add("seal-done"); }
+/* Écran d'ouverture : à CHAQUE affichage de l'accueil (arrivée, rechargement, retour) ; jamais si « mouvement réduit ».
+   (Pour les tests automatisés : sessionStorage « hm-seal » = "skip" le désactive.) */
+try { if (!document.querySelector || !document.documentElement.classList.contains("motion") || sessionStorage.getItem("hm-seal") === "skip") document.documentElement.classList.add("seal-done"); } catch (e) { document.documentElement.classList.add("seal-done"); }
 ${MOMENT_BOOT}
 </script>
 <script defer src="/js/vendor/gsap.min.js"></script>
@@ -226,13 +228,13 @@ export function page({ title, description, pathname, body, jsonld = [], noindex 
 <html lang="fr" data-theme="${site.theme}">
 ${head({ title, description, pathname, jsonld, noindex, ogType, heroImage })}
 <body class="${bodyClass}">
-<div class="splash" aria-hidden="true" data-seal>
+${pathname === "/" ? `<div class="splash" aria-hidden="true" data-seal>
   <div class="splash-stage">
     <img class="splash-typo" src="/splash/typographie.webp" width="1600" height="908" alt="" fetchpriority="high">
     <img class="splash-hm" src="/splash/hm.webp" width="1600" height="908" alt="" fetchpriority="high">
     <img class="splash-laurel" src="/splash/laurier.webp" width="1600" height="908" alt="" fetchpriority="high">
   </div>
-</div>
+</div>` : ""}
 ${header(pathname)}
 <main id="contenu" tabindex="-1">
 ${body}

@@ -13,14 +13,14 @@
  *    voile.webp       → velours vert émeraude             (plan 64 × 64 segments, plein écran)
  *  Pour changer de logo : remplacer ces fichiers en gardant le même cadrage.
  *
- *  Chronologie (une seule timeline GSAP, ≈ 2,5 s) :
- *    0,00 s  logo complet, le velours « respire » (onde de tissu dans le vertex shader)
- *    0,40 s  la branche ondule en S, se tord légèrement en 3D et file vers la droite
- *            comme un ruban, de la pointe de la tige jusqu'à la dernière feuille
- *    0,85 s  HM et typographie s'effacent en dérivant doucement vers l'avant
- *    0,95 s  rideau : le velours s'ouvre de gauche à droite, bord adouci et drapé
- *            (calculé dans le fragment shader du voile)
- *    ≈2,5 s  arrêt du rendu, libération de la mémoire GPU, retrait du DOM
+ *  Chronologie (une seule timeline GSAP, ≈ 4,3 s, courbes « sine » partout) :
+ *    0,0 s   logo complet, le velours « respire » (onde de tissu dans le vertex shader)
+ *    0,6 s   la branche glisse le long d'une trajectoire ondulée vers la droite, comme un ruban
+ *            qui suit sa propre courbe (chaque point emprunte la même vague)
+ *    1,5 s   HM et typographie s'effacent en dérivant doucement vers l'avant
+ *    dès 0,7 s  le velours s'ouvre de gauche à droite DANS LE SILLAGE de la branche : le bord du
+ *            rideau suit la pointe de la tige (calculé à chaque image), bord adouci et drapé
+ *    ≈4,3 s  arrêt du rendu, libération de la mémoire GPU, retrait du DOM
  *  Aucune paillette, aucun éclat, aucune lueur.
  * ============================================================
  */
@@ -34,7 +34,19 @@ import { Mesh } from "three/src/objects/Mesh.js";
 import { Group } from "three/src/objects/Group.js";
 import { TextureLoader } from "three/src/loaders/TextureLoader.js";
 import { Vector2 } from "three/src/math/Vector2.js";
+import { Vector3 } from "three/src/math/Vector3.js";
 import { LinearFilter } from "three/src/constants.js";
+
+/* ---------- Masque du rideau, commun au voile et au logo (coordonnées écran) ----------
+   Le logo est « imprimé » sur le velours : le rideau les emporte ensemble, d'un seul geste. */
+const CURTAIN = /* glsl */ `
+  uniform float uWipe; uniform vec2 uRes; uniform float uTime;
+  float curtain() {
+    vec2 s = gl_FragCoord.xy / uRes;                    // 0 → 1 sur l'écran
+    float edge = mix(-0.35, 1.35, uWipe);
+    float d = s.x + (0.5 - s.y) * 0.22 + sin(s.y * 7.0 + uTime * 1.4) * 0.018;
+    return smoothstep(edge - 0.09, edge + 0.09, d);     // 0 = ouvert (site visible), 1 = velours
+  }`;
 
 /* ---------- Shaders du voile de velours ---------- */
 const VEIL_VERT = /* glsl */ `
@@ -52,20 +64,18 @@ const VEIL_VERT = /* glsl */ `
     gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
   }`;
 const VEIL_FRAG = /* glsl */ `
-  uniform sampler2D uMap; uniform float uWipe; uniform float uTime; uniform vec2 uCover;
+  uniform sampler2D uMap; uniform vec2 uCover;
   varying vec2 vUv; varying float vShade;
+  ${CURTAIN}
   void main() {
     // Image « cover » : remplit l'écran sans déformation
     vec2 uv = (vUv - 0.5) * uCover + 0.5;
     vec3 col = texture2D(uMap, uv).rgb;
     col *= 0.92 + vShade * 0.35;                  // relief du tissu, jamais d'éclat
-    // Rideau : bord diagonal doux et ondulé, qui balaie de gauche à droite
-    float edge = mix(-0.35, 1.35, uWipe);
-    float d = vUv.x + (vUv.y - 0.5) * 0.22 + sin(vUv.y * 7.0 + uTime * 1.4) * 0.018;
-    float a = smoothstep(edge - 0.09, edge + 0.09, d);
-    // Ombre portée du bord du rideau sur lui-même (profondeur du drapé)
-    col *= mix(1.0, 0.7, (1.0 - smoothstep(edge, edge + 0.25, d)) * step(0.001, uWipe));
-    gl_FragColor = vec4(col, a);
+    // Rideau : bord diagonal doux et ondulé, qui balaie de gauche à droite (+ ombre du drapé près du bord)
+    float a = curtain();
+    col *= mix(0.72, 1.0, smoothstep(0.0, 1.0, a * 1.6 - 0.3));
+    gl_FragColor = vec4(col * a, a);                 // alpha prémultiplié (sinon halo sur le site)
   }`;
 
 /* ---------- Shaders des plans du logo (HM, typographie) ---------- */
@@ -73,46 +83,47 @@ const LOGO_VERT = /* glsl */ `
   varying vec2 vUv;
   void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 const LOGO_FRAG = /* glsl */ `
-  uniform sampler2D uMap; uniform float uOpacity; uniform float uTime;
+  uniform sampler2D uMap; uniform float uOpacity;
   varying vec2 vUv;
+  ${CURTAIN}
   void main() {
     vec4 t = texture2D(uMap, vUv);
     // Reflet spéculaire très doux qui glisse sur le métal (≤ 10 %, aucune étincelle)
     float band = exp(-pow((vUv.x - 0.15 - uTime * 0.18) * 3.2, 2.0));
     t.rgb *= 1.0 + band * 0.10;
-    gl_FragColor = vec4(t.rgb, t.a * uOpacity);
+    float al = t.a * uOpacity * curtain();
+    gl_FragColor = vec4(t.rgb * al, al);
     if (gl_FragColor.a < 0.004) discard;
   }`;
 
 /* ---------- Shaders de la branche de laurier (ruban organique) ---------- */
 const LAUREL_VERT = /* glsl */ `
-  uniform float uP;        // progression 0 → 1
-  uniform float uW;        // largeur du plan (px)
-  uniform float uTravel;   // distance de sortie (px)
+  uniform float uP;        // progression 0 → 1 (pilotée par GSAP)
+  uniform float uW;        // largeur du plan (unités du plan)
+  uniform float uTravel;   // distance de sortie (unités du plan)
   varying vec2 vUv; varying float vFade;
+  // Trajectoire ondulée : chaque point de la branche suit la MÊME vague en avançant.
+  // Résultat : la branche glisse comme un ruban le long de sa propre courbe (effet « serpent »),
+  // sans saccade ni étirement, et s'oriente naturellement dans le sens du mouvement.
+  float wave(float x) { return sin(x * 3.6) * 0.75 + sin(x * 1.7 + 1.2) * 0.25; }
   void main() {
     vUv = uv;
     vec3 p = position;
-    float u = uv.x;                                    // 0 = pointe de la tige, 1 = dernière feuille
-    // Les feuilles tirent, la tige suit avec un léger retard : le mouvement se propage le long de la branche
-    float lp = clamp(uP * 1.3 - (1.0 - u) * 0.3, 0.0, 1.0);
-    float k = lp * lp * (3.0 - 2.0 * lp);             // départ souple, sortie fluide
-    float env = sin(clamp(uP, 0.0, 1.0) * 3.14159);   // enveloppe : calme au début et à la fin
-    // Ondulation en S qui court de la tige vers les feuilles
-    // (unités du plan : 1 = largeur du logo)
-    p.y += sin(u * 6.2832 * 0.9 - uP * 9.0) * 0.065 * env;
-    // Torsion autour de l'axe de la branche + inclinaison en Y (perspective)
-    p.z += sin(u * 4.7 + uP * 6.0) * 0.10 * env;
-    p.z += (u - 0.5) * uW * 0.32 * env;
-    p.y += (u - 0.5) * 0.045 * env;
-    // Balayage horizontal progressif vers la droite
-    p.x += k * uTravel;
-    vFade = 1.0 - smoothstep(0.82, 1.0, lp);
+    float u = uv.x;                                     // 0 = pointe de la tige, 1 = dernière feuille
+    float amp = smoothstep(0.0, 0.3, uP) * 0.085;       // l'ondulation naît doucement (départ = logo intact)
+    float x0 = p.x;
+    p.x += uTravel * uP;                                // avance continue vers la droite
+    float dy = (wave(p.x) - wave(x0)) * amp;            // vague parcourue depuis la position de départ
+    p.y += dy;
+    p.z += (cos(p.x * 3.6) - cos(x0 * 3.6)) * amp * 0.9;  // la vague s'enroule légèrement en profondeur
+    p.z += (u - 0.5) * 0.18 * sin(uP * 3.14159);        // inclinaison en Y (perspective) au milieu du trajet
+    p.y += uP * uP * 0.06;                              // la branche monte à peine en s'éloignant
+    vFade = 1.0 - smoothstep(0.86, 1.0, uP);
     gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
   }`;
 const LAUREL_FRAG = /* glsl */ `
   uniform sampler2D uMap; varying vec2 vUv; varying float vFade;
-  void main() { vec4 t = texture2D(uMap, vUv); gl_FragColor = vec4(t.rgb, t.a * vFade); if (gl_FragColor.a < 0.004) discard; }`;
+  void main() { vec4 t = texture2D(uMap, vUv); float al = t.a * vFade; gl_FragColor = vec4(t.rgb * al, al); if (al < 0.004) discard; }`;
 
 const ASPECT = 908 / 1600; // cadrage commun des calques du logo
 
@@ -133,6 +144,8 @@ export function playSplash(host, { onDone } = {}) {
   const loader = new TextureLoader();
   const load = (src) => new Promise((res, rej) => loader.load(src, (t) => { /* couleurs passées telles quelles (sRGB) : fidèles aux fichiers */ t.minFilter = LinearFilter; t.generateMipmaps = false; res(t); }, undefined, rej));
 
+  // Uniformes partagés par le voile et le logo (le rideau les emporte ensemble)
+  const shared = { uWipe: { value: 0 }, uRes: { value: new Vector2(1, 1) }, uTime: { value: 0 } };
   // 1 unité de la scène = 1 pixel CSS au plan z = 0
   let vw = innerWidth, vh = innerHeight, dist = 1;
   const size = () => {
@@ -140,6 +153,7 @@ export function playSplash(host, { onDone } = {}) {
     dist = vh / 2 / Math.tan((camera.fov * Math.PI) / 360);
     camera.aspect = vw / vh; camera.position.set(0, 0, dist); camera.updateProjectionMatrix();
     renderer.setSize(vw, vh, false);
+    renderer.getDrawingBufferSize(shared.uRes.value);
   };
   size();
 
@@ -147,20 +161,22 @@ export function playSplash(host, { onDone } = {}) {
   const track = (...x) => (disposables.push(...x), x[0]);
   let veil, hm, typo, laurel, logoW;
   const time = { t: 0 };
+  const wipe = { tween: 0 };          // complément de fin d'ouverture (après la sortie de la branche)
+  const tail = new Vector3();
 
   const build = ([tVeil, tHm, tTypo, tLaurel]) => {
     track(tVeil, tHm, tTypo, tLaurel);
     // Voile plein écran (un peu plus grand pour que les ondes ne laissent jamais voir le bord)
-    const vMat = track(new ShaderMaterial({ vertexShader: VEIL_VERT, fragmentShader: VEIL_FRAG, transparent: true, depthWrite: false,
-      uniforms: { uMap: { value: tVeil }, uTime: { value: 0 }, uWipe: { value: 0 }, uCover: { value: new Vector2(1, 1) } } }));
+    const vMat = track(new ShaderMaterial({ vertexShader: VEIL_VERT, fragmentShader: VEIL_FRAG, transparent: true, premultipliedAlpha: true, depthWrite: false,
+      uniforms: { uMap: { value: tVeil }, uCover: { value: new Vector2(1, 1) }, ...shared } }));
     veil = new Mesh(track(new PlaneGeometry(1, 1, 64, 64)), vMat); veil.position.z = -60; veil.renderOrder = 0; scene.add(veil);
 
-    const logoMat = (map) => track(new ShaderMaterial({ vertexShader: LOGO_VERT, fragmentShader: LOGO_FRAG, transparent: true, depthWrite: false,
-      uniforms: { uMap: { value: map }, uOpacity: { value: 1 }, uTime: { value: 0 } } }));
+    const logoMat = (map) => track(new ShaderMaterial({ vertexShader: LOGO_VERT, fragmentShader: LOGO_FRAG, transparent: true, premultipliedAlpha: true, depthWrite: false,
+      uniforms: { uMap: { value: map }, uOpacity: { value: 1 }, ...shared } }));
     // Plans décalés en profondeur ; chacun est agrandi selon sa distance pour que, vus de face, ils se superposent exactement
     typo = new Mesh(track(new PlaneGeometry(1, ASPECT)), logoMat(tTypo)); typo.userData.z = 0;
     hm = new Mesh(track(new PlaneGeometry(1, ASPECT)), logoMat(tHm)); hm.userData.z = 45;
-    laurel = new Mesh(track(new PlaneGeometry(1, ASPECT, 80, 20)), track(new ShaderMaterial({ vertexShader: LAUREL_VERT, fragmentShader: LAUREL_FRAG, transparent: true, depthWrite: false,
+    laurel = new Mesh(track(new PlaneGeometry(1, ASPECT, 80, 20)), track(new ShaderMaterial({ vertexShader: LAUREL_VERT, fragmentShader: LAUREL_FRAG, transparent: true, premultipliedAlpha: true, depthWrite: false,
       uniforms: { uMap: { value: tLaurel }, uP: { value: 0 }, uW: { value: 1 }, uTravel: { value: 1 } } }))); laurel.userData.z = 90;
     [typo, hm, laurel].forEach((m, i) => { m.renderOrder = i + 1; group.add(m); });
     layout(tVeil.image.width / tVeil.image.height);
@@ -181,14 +197,22 @@ export function playSplash(host, { onDone } = {}) {
       m.position.z = m.userData.z;
     }
     laurel.material.uniforms.uW.value = 1;
-    laurel.material.uniforms.uTravel.value = (vw / 2 + logoW * 0.75) / (logoW * ((dist - 90) / dist));   // en unités du plan
+    laurel.material.uniforms.uTravel.value = (vw / 2 + logoW * 0.9) / (logoW * ((dist - 90) / dist));   // en unités du plan : sortie complète à droite
   };
 
   const render = () => {
     time.t += gsap.ticker.deltaRatio(60) / 60;
-    if (veil) { veil.material.uniforms.uTime.value = time.t; hm.material.uniforms.uTime.value = time.t; typo.material.uniforms.uTime.value = time.t; }
+    shared.uTime.value = time.t;
     // Légère respiration de la scène (parallaxe de profondeur), imperceptible mais vivante
     group.rotation.y = Math.sin(time.t * 0.8) * 0.035; group.rotation.x = Math.cos(time.t * 0.6) * 0.02;
+    // Le rideau suit la branche : son bord reste juste derrière la pointe de la tige, d'un seul mouvement
+    if (laurel) {
+      const L = laurel.material.uniforms;
+      tail.set(-0.42 + L.uTravel.value * L.uP.value, 0, 0).applyMatrix4(laurel.matrixWorld).project(camera);
+      const tailX = (tail.x + 1) / 2;                                   // 0 = bord gauche, 1 = bord droit de l'écran
+      const follow = (tailX - 0.5 + 0.35) / 1.7;                         // bord du rideau ≈ une demi-largeur d’écran derrière la tige
+      shared.uWipe.value = Math.min(1, Math.max(0, follow, wipe.tween));
+    }
     renderer.render(scene, camera);
   };
 
@@ -209,14 +233,16 @@ export function playSplash(host, { onDone } = {}) {
     render();                                  // première image identique au logo statique
     host.classList.add("is-gl");               // le canvas remplace la version HTML
     gsap.ticker.add(render);
-    const L = laurel.material.uniforms, V = veil.material.uniforms;
+    const L = laurel.material.uniforms;
+    /* Une seule timeline, ≈ 4,3 s, tout en courbes douces (sine) : rien ne démarre ni ne s'arrête sec.
+       La branche part la première ; le rideau s'ouvre dans son sillage, en suivant sa progression. */
     tl = gsap.timeline({ onComplete: cleanup });
-    tl.to(L.uP, { value: 1, duration: 2.1, ease: "power2.inOut" }, 0.4)
-      .to([hm.material.uniforms.uOpacity, typo.material.uniforms.uOpacity], { value: 0, duration: 1.15, ease: "power2.inOut" }, 0.85)
-      .to([hm.position, typo.position], { y: "+=14", duration: 1.3, ease: "power2.inOut" }, 0.85)
-      .to(hm.position, { z: "+=60", duration: 1.3, ease: "power2.inOut" }, 0.85)
-      .to(V.uWipe, { value: 1, duration: 1.5, ease: "power3.inOut" }, 0.95)
-      .add(() => host.classList.add("is-open"), 1.2);   // le site redevient cliquable pendant l'ouverture
+    tl.to(L.uP, { value: 1, duration: 3.4, ease: "sine.inOut" }, 0.6)
+      .to([hm.material.uniforms.uOpacity, typo.material.uniforms.uOpacity], { value: 0.5, duration: 1.8, ease: "sine.inOut" }, 1.4)
+      .to([hm.position, typo.position], { y: "+=12", duration: 1.8, ease: "sine.inOut" }, 1.5)
+      .to(hm.position, { z: "+=50", duration: 1.8, ease: "sine.inOut" }, 1.5)
+      .to(wipe, { tween: 1, duration: 1.5, ease: "sine.inOut" }, 2.7)
+      .add(() => host.classList.add("is-open"), 2.6);   // le site redevient cliquable pendant l'ouverture
   });
   return { ready, skip: cleanup };
 }
