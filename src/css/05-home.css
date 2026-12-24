@@ -171,15 +171,18 @@ html:not(.motion) .marquee-group + .marquee-group { display: none; }
 .method .h2 em { color: var(--royal); }
 .method-head { margin-bottom: clamp(2.5rem, 5vw, 4rem); }
 .steps { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; padding-top: 2.2rem; perspective: 1000px; }
-.steps-line { position: absolute; left: 0; right: 0; top: 0.45rem; height: 2px; background: var(--line); }
+.steps-line { position: absolute; left: 0; right: 0; top: calc(0.45rem + 6px); height: 2px; background: var(--line); }
 .steps-line span { display: block; height: 100%; background: linear-gradient(90deg, var(--brass), var(--brass-lt)); transform-origin: left; transform: scaleX(0); }
 html:not(.motion) .steps-line span { transform: none; }
-.step { position: relative; padding: 2rem 1.6rem; border-radius: 10px; background: var(--paper); border: 1px solid var(--line); }
-.step::before { content: ""; position: absolute; top: -2.25rem; left: 1.6rem; width: 14px; height: 14px; border-radius: 50%; background: var(--brass); box-shadow: 0 0 0 6px rgb(176 141 87 / 0.18); }
+/* Chaque étape : un point posé exactement sur la ligne, puis la carte (toutes de même hauteur) */
+.step-wrap { position: relative; display: flex; flex-direction: column; }
+.step-dot { position: absolute; top: -2.2rem; left: 1.6rem; width: 14px; height: 14px; margin-top: 0.45rem; border-radius: 50%; background: var(--brass); box-shadow: 0 0 0 6px rgb(176 141 87 / 0.18); }
+.step { position: relative; flex: 1; padding: 2rem 1.6rem; border-radius: 10px; background: var(--paper); border: 1px solid var(--line); transition: transform 0.5s var(--ease), border-color 0.4s, box-shadow 0.5s var(--ease), background 0.4s; }
+.step:hover { transform: translateY(-8px); border-color: var(--brass); box-shadow: 0 26px 46px -26px rgb(0 0 0 / 0.55); }
 .step-num { font-family: var(--serif); font-size: 3rem; line-height: 1; color: var(--brass-dk); }
 .step h3 { font-size: 1.8rem; margin: 0.8rem 0 0.7rem; }
 .step p { color: var(--muted); margin: 0; }
-@media (max-width: 960px) { .steps { grid-template-columns: 1fr 1fr; } .steps-line { display: none; } .step::before { display: none; } }
+@media (max-width: 960px) { .steps { grid-template-columns: 1fr 1fr; } .steps-line, .step-dot { display: none; } }
 @media (max-width: 560px) { .steps { grid-template-columns: 1fr; padding-top: 0; } }
 
 /* ---------- 7. PARCOURS (en-tête, puis onglets Expérience / Formation) ---------- */
@@ -208,8 +211,10 @@ html:not(.motion) .steps-line span { transform: none; }
 .fees .h2 em { color: var(--royal); }
 .fees-head p { max-width: 56ch; color: var(--muted); margin-top: 1.2rem; }
 .fee-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: clamp(1.5rem, 4vh, 2.5rem); perspective: 1000px; }
-.fee-card { position: relative; display: flex; flex-direction: column; padding: 1.8rem 2rem; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); box-shadow: 0 24px 44px -34px rgb(var(--ink-rgb) / 0.4); transform-style: preserve-3d; transition: border-color 0.4s; }
-.fee-card:hover { border-color: var(--brass); }
+.fee-cards { align-items: stretch; }
+.fee-card { position: relative; display: flex; flex-direction: column; height: 100%; padding: 1.8rem 2rem; border: 1px solid var(--line); border-top: 3px solid var(--brass); border-radius: 12px; background: var(--paper); box-shadow: 0 24px 44px -34px rgb(var(--ink-rgb) / 0.4); transition: transform 0.5s var(--ease), border-color 0.4s, box-shadow 0.5s var(--ease); }
+.motion .fee-card.is-in:hover, html:not(.motion) .fee-card:hover { transform: translateY(-6px); }
+.fee-card:hover { border-color: var(--brass); box-shadow: 0 34px 54px -30px rgb(var(--ink-rgb) / 0.45); }
 .fee-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
 .fee-ico { width: 44px; height: 44px; padding: 10px; border-radius: 50%; background: var(--ivory-2); fill: none; stroke: var(--royal); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; flex: none; }
 .fee-badge { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--royal); background: rgb(var(--royal-rgb) / 0.08); border-radius: 99px; padding: 0.35rem 0.75rem; }
@@ -219,7 +224,7 @@ html:not(.motion) .steps-line span { transform: none; }
 .fee-points { display: grid; gap: 0.45rem; margin-top: auto; padding-top: 1rem; border-top: 1px solid var(--line); font-size: 0.92rem; }
 .fee-points li { position: relative; padding-left: 1.4rem; }
 .fee-points li::before { content: ""; position: absolute; left: 0.1rem; top: 0.45em; width: 0.55rem; height: 0.3rem; border: solid var(--royal); border-width: 0 0 2px 2px; rotate: -45deg; }
-.fees-legal { margin-top: 1.8rem; padding: 1.1rem 1.4rem; border-left: 3px solid var(--brass); background: var(--ivory-2); border-radius: 0 8px 8px 0; font-size: 0.92rem; color: var(--muted); }
+.fees-legal { position: relative; z-index: 0; margin-top: 1.6rem; padding: 1.1rem 1.4rem; border-left: 3px solid var(--brass); background: var(--ivory-2); border-radius: 0 8px 8px 0; font-size: 0.92rem; color: var(--muted); }
 .fees-legal p { margin: 0; }
 .fees-legal strong { color: var(--ink); }
 .fees-legal a { color: var(--royal); }
@@ -345,7 +350,8 @@ html:not(.motion) .steps-line span { transform: none; }
 .sec-green .step { background: rgb(var(--ivory-rgb) / 0.07); border-color: var(--line-dk); color: var(--ivory); }
 .sec-green .step-num { color: var(--brass-lt); }
 .sec-green .step p { color: var(--soft-dk); }
-.sec-green .step::before { background: var(--brass-lt); }
+.sec-green .step-dot { background: var(--brass-lt); }
+.sec-green .step:hover { background: rgb(var(--ivory-rgb) / 0.12); border-color: var(--brass-lt); }
 .sec-green .contact-list div { border-color: var(--line-dk); }
 .sec-green .contact-list dt { color: var(--brass-lt); }
 .sec-green .contact-list a { color: var(--ivory); }
@@ -353,3 +359,10 @@ html:not(.motion) .steps-line span { transform: none; }
 .sec-green .contact-call::before { background: var(--ivory); }
 .sec-green .contact-form { color: var(--ink); box-shadow: 0 40px 80px -40px rgb(0 0 0 / 0.6); }
 .sec-green :focus-visible { outline-color: var(--brass-lt); }
+
+/* Formulaire : les trois champs ont exactement la même taille ; message plus soigné */
+.contact-form .form-row-3 { align-items: end; }
+.contact-form .field input { height: 46px; min-height: 46px; }
+.contact-form .field textarea { min-height: 84px; height: auto; padding: 0.75rem 0.95rem; line-height: 1.5; border-radius: 8px; background: var(--ivory); }
+.contact-form .field textarea::placeholder { color: var(--muted); opacity: 0.8; }
+.contact-form .field textarea:focus { background: var(--paper); }

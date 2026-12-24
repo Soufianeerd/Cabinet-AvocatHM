@@ -75,4 +75,6 @@ export const credits = [
   ["Plume dorée", "Art Lasovsky", "https://unsplash.com/photos/8XddFc6NkBY"],
   ["Plume et encre", "Aaron Burden", "https://unsplash.com/photos/y02jEX_B0O0"],
   ["Statue de la Justice et sa balance", "Tingey Injury Law Firm", "https://unsplash.com/@tingeyinjurylawfirm"],
+  ["Signature d'un contrat", "Unsplash", "https://images.unsplash.com/photo-1450101499163-c8848c66ca85"],
+  ["Poignée de main", "Unsplash", "https://images.unsplash.com/photo-1521791136064-7986c2920216"],
 ];

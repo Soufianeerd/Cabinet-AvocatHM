@@ -121,7 +121,9 @@ for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
   const langs = (text.match(/Français, arabe, anglais/g) || []).length;
   ok(langs === 1 && /Langues/.test(html.match(/<section class="contact[^"]*"[\s\S]*?<\/section>/)[0]), "Langues affichées une seule fois, dans Contact");
   ok(text.includes("55 rue Édouard Herriot, 69002 Lyon"), "Adresse du cabinet : 55 rue Édouard Herriot, 69002 Lyon");
-  ok((html.match(/href="tel:\+33698321293"/g) || []).length >= 4, "Bouton « Appeler » (tel:+33698321293) : en-tête, ouverture, contact, pied de page, barre mobile");
+  ok((html.match(/href="tel:\+33698321293"/g) || []).length >= 4, "Bouton « Appeler » (tel:+33698321293) : en-tête, ouverture, contact, barre mobile");
+  ok(!text.includes("06 98 32 12 93") && !html.includes("06 98 32 12 93"), "Le numéro n'est jamais écrit : seuls les boutons « Appeler » y donnent accès");
+  ok(!/class="foot-cta"/.test(html), "Pied de page : plus de bandeau « Une question, un projet… » (le formulaire suffit)");
   ok(/class="header-cta" href="\/#contact">Prendre RDV/.test(html), "Bouton « Prendre RDV » dans l'en-tête");
   ok(!/id="temoignages"/.test(html) && !/href="\/#temoignages"/.test(html), "Témoignages masqués tant qu'il n'y a pas d'avis réels (aucun faux témoignage)");
   ok(/Stage \/ Alternance en cabinet d(&#39;|')avocat/.test(html) && /Cabinet Méniri/.test(html), "Parcours : « Stage / Alternance en cabinet d'avocat — Cabinet Méniri »");
@@ -140,7 +142,7 @@ for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
   ok(!(await page.locator(".splash").isVisible()), "Ouverture : pas rejoué en changeant de page (une fois par visite)");
   {
     const html = fs.readFileSync(path.join(DIST, "index.html"), "utf8");
-    ok(/splash-base-1400\.webp/.test(html) && /splash-laurel-1400\.webp/.test(html), "Ouverture : deux calques (logo sans laurier + branche de laurier seule)");
+    ok(["voile", "hm", "typographie", "laurier"].every((n) => fs.existsSync(path.join(DIST, "splash", n + ".webp"))) && fs.existsSync(path.join(DIST, "js/splash.js")), "Ouverture 3D : 4 calques (voile, HM, typographie, laurier) + moteur WebGL");
   }
   await ctx.close();
   const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 800 }, seal: true, reducedMotion: "reduce" });
@@ -259,10 +261,6 @@ for (const [w, h] of [[1440, 900], [1366, 768], [1920, 1080]]) {
   await page.locator(".header-cta").click(); await page.waitForTimeout(2200);
   const c = await page.locator("#contact").boundingBox();
   ok(Math.abs(c.y - 70) <= 3 && c.y + c.height <= h + 2, `${w}×${h} : « Écrire au cabinet » (haut) → section contact entière, sous l'en-tête (haut ${Math.round(c.y)} px, bas ${Math.round(c.y + c.height)} px)`);
-  await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(400);
-  await page.locator('.foot-link[href$="#contact"]').click(); await page.waitForTimeout(2200);
-  const c2 = await page.locator("#contact").boundingBox();
-  ok(Math.abs(c2.y - 70) <= 3, `${w}×${h} : « Écrire au cabinet » (pied de page) → section contact (haut ${Math.round(c2.y)} px)`);
   await ctx.close();
 }
 
@@ -271,7 +269,18 @@ for (const [w, h] of [[1440, 900], [1366, 768], [1920, 1080]]) {
   const page = await ctx.newPage();
   await page.goto(BASE + "/", { waitUntil: "load" });
   await page.waitForTimeout(400);
-  const card = page.locator(".fee-card").first();
+  await page.locator(".steps").scrollIntoViewIfNeeded(); await page.waitForTimeout(1600);
+  const ecarts = await page.evaluate(() => { const l = document.querySelector(".steps-line").getBoundingClientRect(); return [...document.querySelectorAll(".step-dot")].map((d) => { const q = d.getBoundingClientRect(); return Math.abs(q.top + q.height / 2 - (l.top + l.height / 2)); }); });
+  const hauts = await page.$$eval(".step", (l) => l.map((e) => Math.round(e.getBoundingClientRect().height)));
+  ok(ecarts.every((e) => e <= 1.5) && new Set(hauts).size === 1, `Méthode : les 4 points centrés sur la ligne (écarts ${ecarts.map((e) => e.toFixed(1)).join(", ")} px), cartes de même hauteur`);
+  const step4 = page.locator(".step").nth(3); const b4 = await step4.boundingBox();
+  await page.mouse.move(b4.x + b4.width / 2, b4.y + b4.height / 2); await page.waitForTimeout(700);
+  ok((await step4.evaluate((e) => getComputedStyle(e).transform)) !== "none", "Méthode : chaque carte réagit au survol (testé sur la 4e)");
+  await page.locator(".fee-card").nth(1).scrollIntoViewIfNeeded(); await page.waitForTimeout(1500);
+  const fb = await page.locator(".fee-card").nth(1).boundingBox(); await page.mouse.move(fb.x + fb.width / 2, fb.y + fb.height / 2); await page.waitForTimeout(700);
+  const recouvre = await page.evaluate(() => { const leg = document.querySelector(".fees-legal").getBoundingClientRect(); return [...document.querySelectorAll(".fee-card")].some((c) => c.getBoundingClientRect().bottom > leg.top - 4); });
+  ok(!recouvre, "Honoraires : au survol, aucune carte ne déborde sur l'encadré « En cas de différend »");
+  const card = page.locator(".exp-card").first();
   await card.scrollIntoViewIfNeeded(); await page.waitForTimeout(1200);
   const bx = await card.boundingBox();
   await page.mouse.move(bx.x + bx.width * 0.85, bx.y + bx.height * 0.2); await page.waitForTimeout(700);

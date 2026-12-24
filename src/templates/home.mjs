@@ -51,7 +51,7 @@ export function home({ articles }) {
       <p class="hero-sub"><strong>Une double culture juridique française et marocaine</strong> au service des entreprises, de leurs dirigeants et de leurs associés.</p>
       <div class="hero-cta">
         <a class="btn btn-brass" href="${site.rdvUrl}" data-magnetic><span>Prendre RDV</span>${arrow}</a>
-        ${tel ? `<a class="btn btn-ghost" href="tel:${tel}">${phoneIco}<span>Appeler · ${esc(c.phoneDisplay)}</span></a>` : ""}
+        ${tel ? `<a class="btn btn-ghost" href="tel:${tel}">${phoneIco}<span>Appeler le cabinet</span></a>` : ""}
       </div>
     </div>
   </div>
@@ -171,7 +171,7 @@ export function home({ articles }) {
     <div class="method-head"><p class="kicker" data-reveal>Méthode</p><h2 id="t-method" class="h2" data-split>Comment se déroule <em>votre accompagnement</em></h2></div>
     <ol class="steps">
       <span class="steps-line" aria-hidden="true"><span data-steps-fill></span></span>
-      ${steps.map(([t, d], i) => `<li class="step" data-tilt data-reveal><span class="step-num">0${i + 1}</span><h3>${t}</h3><p>${d}</p>${glare}</li>`).join("")}
+      ${steps.map(([t, d], i) => `<li class="step-wrap" data-reveal><span class="step-dot" aria-hidden="true"></span><div class="step"><span class="step-num">0${i + 1}</span><h3>${t}</h3><p>${d}</p></div></li>`).join("")}
     </ol>
   </div>
 </section>`;
@@ -237,11 +237,11 @@ export function home({ articles }) {
     </div>
     <ul class="fee-cards">${feeCards
       .map(
-        (f, i) => `<li class="fee-card" data-tilt data-reveal>
+        (f, i) => `<li class="fee-card" data-reveal>
         <div class="fee-top"><svg class="fee-ico" viewBox="0 0 24 24" aria-hidden="true">${f.ico}</svg><span class="fee-badge">Transparent &amp; défini à l'avance</span></div>
         <h3>${f.t}</h3>${f.tag ? `<p class="fee-tag">${f.tag}</p>` : ""}
         <p>${f.d}</p>
-        <ul class="fee-points">${f.pts.map((x) => `<li>${x}</li>`).join("")}</ul>${glare}
+        <ul class="fee-points">${f.pts.map((x) => `<li>${x}</li>`).join("")}</ul>
       </li>`,
       )
       .join("")}</ul>
@@ -301,7 +301,6 @@ export function home({ articles }) {
       <p data-reveal>Choisissez l'objet de votre demande, laissez vos coordonnées : ${esc(site.lawyer.fullName)} vous rappelle personnellement.</p>
       <dl class="contact-list" data-reveal>
         ${has(addr) ? `<div><dt>Adresse</dt><dd>${esc(addr)}</dd></div>` : ""}
-        ${tel ? `<div><dt>Téléphone</dt><dd><a href="tel:${tel}">${esc(c.phoneDisplay)}</a></dd></div>` : ""}
         ${has(c.email) ? `<div><dt>E-mail</dt><dd><a href="mailto:${c.email}">${esc(c.email)}</a></dd></div>` : ""}
         ${has(c.hours) ? `<div><dt>Horaires</dt><dd>${esc(c.hours)}</dd></div>` : ""}
         <div><dt>Langues</dt><dd>${esc(site.lawyer.languages)}</dd></div>

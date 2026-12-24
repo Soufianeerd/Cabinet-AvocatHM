@@ -48,9 +48,9 @@ export function contactForm() {
   <div class="form-row form-row-3">
     ${field("nom", "Nom et prénom", `<input id="f-nom" name="nom" autocomplete="name" required maxlength="120">`)}
     ${field("email", "E-mail", `<input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" required>`)}
-    ${field("telephone", "Téléphone", `<input id="f-telephone" name="telephone" type="tel" inputmode="tel" autocomplete="tel" required aria-describedby="telephone-hint">`, { hint: "Me Mansouri vous rappelle." })}
+    ${field("telephone", "Téléphone", `<input id="f-telephone" name="telephone" type="tel" inputmode="tel" autocomplete="tel" required>`)}
   </div>
-  ${field("message", "Message", `<textarea id="f-message" name="message" rows="1" maxlength="5000"></textarea>`, { req: false })}
+  ${field("message", "Message", `<textarea id="f-message" name="message" rows="3" maxlength="5000" placeholder="Quelques mots sur votre situation, si vous le souhaitez."></textarea>`, { req: false })}
   <div class="sr-only" aria-live="polite" data-live></div>
   <p class="form-status" role="status" data-status></p>
   <div class="form-end">

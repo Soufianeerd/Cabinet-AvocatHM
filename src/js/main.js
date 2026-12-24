@@ -36,14 +36,28 @@
   /* ---------- 0. RÉGLAGES COMMUNS ---------- */
   const root = document.documentElement;
 
-  /* ---------- 0. ÉCRAN D'OUVERTURE (logo + laurier) : un clic, une touche ou la fin de l'animation le retire ---------- */
+  /* ---------- 0. ÉCRAN D'OUVERTURE 3D (js/splash.js : Three.js + shaders + GSAP) ----------
+     Le logo statique s'affiche tout de suite ; dès que la scène WebGL est prête, elle prend le relais.
+     Sans WebGL (ou si le chargement traîne), une version CSS de secours joue la même chorégraphie.
+     Un clic ou une touche passe l'animation. */
   const seal = document.querySelector("[data-seal]");
-  if (seal) {
-    const skip = () => { root.classList.add("seal-skip"); seal.remove(); removeEventListener("keydown", skip); };
+  if (seal && getComputedStyle(seal).display !== "none") {
+    let gl = null, finished = false;
+    const finish = () => { if (finished) return; finished = true; root.classList.add("seal-skip"); seal.remove(); removeEventListener("keydown", skip); };
+    const skip = () => { gl ? gl.skip() : finish(); };
+    const fallback = () => { if (gl || finished) return; seal.classList.add("is-css"); setTimeout(finish, 2400); };
     seal.addEventListener("click", skip);
     addEventListener("keydown", skip, { once: true });
-    setTimeout(skip, 2300); // fin de l'animation CSS (2,2 s) + marge
-  }
+    const timer = setTimeout(fallback, 1600);   // la 3D a 1,6 s pour être prête, sinon version CSS
+    import("/js/splash.js")
+      .then(({ playSplash }) => {
+        if (finished || seal.classList.contains("is-css")) return;
+        const s = playSplash(seal, { onDone: finish });
+        return s.ready.then(() => { clearTimeout(timer); gl = s; });
+      })
+      .catch(() => { clearTimeout(timer); fallback(); });
+  } else if (seal) seal.remove();
+
   const MOTION = root.classList.contains("motion");
   const FINE = matchMedia("(hover: hover) and (pointer: fine)").matches;
   const hasGsap = typeof window.gsap !== "undefined" && typeof window.ScrollTrigger !== "undefined";

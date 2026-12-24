@@ -124,7 +124,7 @@ body.menu-open .site-header { color: var(--ivory); background: transparent; box-
 .foot-brand { display: flex; gap: 1rem; align-items: flex-start; color: var(--muted-dk); }
 .foot-brand strong { color: var(--ivory); font-family: var(--serif); font-size: 1.4rem; font-weight: 400; }
 .foot-mono { width: 64px; height: auto; flex: none; margin-top: 0.3rem; }
-.foot-word { font-family: var(--serif); font-size: min(10.4vw, 8.6rem); line-height: 0.8; text-align: center; color: transparent; -webkit-text-stroke: 1px rgb(217 191 143 / 0.35); white-space: nowrap; user-select: none; }
+.foot-word { font-family: var(--serif); font-size: min(10.4vw, 8.6rem); line-height: 0.8; text-align: center; color: rgb(220 192 143 / 0.08); -webkit-text-stroke: 1.2px rgb(220 192 143 / 0.75); text-shadow: 0 2px 30px rgb(0 0 0 / 0.35); white-space: nowrap; user-select: none; }
 .foot-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; border-top: 1px solid var(--line-dk); padding-block: 1.6rem 2rem; font-size: 0.88rem; color: var(--muted-dk); }
 .foot-bottom a { color: var(--ivory); }
 @media (max-width: 900px) { .foot-grid { grid-template-columns: 1fr 1fr; } }

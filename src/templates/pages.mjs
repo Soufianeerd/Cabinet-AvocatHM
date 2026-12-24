@@ -174,7 +174,6 @@ ${pageHero({ title: "Mentions légales", crumbs: [{ href: "/", label: "Accueil" 
     ${row("Avocate", site.lawyer.fullName)}
     ${row("Structure d'exercice", l.structure)}
     ${row("Adresse", addr)}
-    ${row("Téléphone", c.phoneDisplay)}
     ${row("E-mail", c.email)}
     ${row("SIRET", l.siret)}
     ${row("TVA intracommunautaire", l.vat)}

@@ -71,6 +71,9 @@ collections:
           - { label: "Palais de justice de Lyon", value: palais-justice }
           - { label: "Plume dorée", value: plume-or }
           - { label: "Plume et encre", value: plume-encre }
+          - { label: "Signature d'un contrat", value: signature-contrat }
+          - { label: "Poignée de main (associés, partenaires)", value: poignee-de-main }
+          - { label: "Balance de la justice", value: balance-justice }
           - { label: "Lyon à l'aube", value: lyon-aube }
           - { label: "Lyon le matin", value: lyon-matin }
           - { label: "Lyon le midi", value: lyon-midi }

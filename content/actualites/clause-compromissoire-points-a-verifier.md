@@ -4,7 +4,7 @@ date: 2026-12-08
 category: "Arbitrage et médiation"
 excerpt: "Une clause d'arbitrage se signe en quelques secondes et peut décider de tout le déroulement d'un litige. Voici ce qu'il faut regarder avant de s'engager."
 draft: true
-image: "casablanca"
+image: "signature-contrat"
 ---
 
 Une clause compromissoire prévoit qu'un futur litige sera tranché par un ou plusieurs arbitres plutôt que par un tribunal. Elle figure souvent en fin de contrat, parmi les « clauses diverses ». Pourtant, elle détermine qui jugera votre différend, où, dans quelle langue et à quel coût.

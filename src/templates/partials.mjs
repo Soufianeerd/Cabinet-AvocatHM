@@ -57,6 +57,7 @@ var p=new Intl.DateTimeFormat("fr-FR",{timeZone:"Europe/Paris",hour:"numeric",mi
 var h=+p.find(function(x){return x.type==="hour"}).value+(+p.find(function(x){return x.type==="minute"}).value)/60;
 var m=M[M.length-1];for(var i=0;i<M.length;i++){if(h>=M[i][1])m=M[i]}if(h<M[0][1])m=M[M.length-1];
 d.dataset.momentId=m[0];d.dataset.moment=m[2];
+var l=document.createElement("link");l.rel="preload";l.as="image";l.type="image/webp";l.fetchPriority="high";l.href="/img/lyon-"+m[0]+"-1280.webp";l.setAttribute("imagesrcset","/img/lyon-"+m[0]+"-640.webp 640w, /img/lyon-"+m[0]+"-1280.webp 1280w, /img/lyon-"+m[0]+"-1672.webp 1672w");l.setAttribute("imagesizes","100vw");document.head.appendChild(l);
 window.hmMoment=function(im){var n="/img/lyon-"+m[0]+"-";im.srcset=n+"640.webp 640w, "+n+"1280.webp 1280w, "+n+"1672.webp 1672w";im.src=n+"1280.webp"};
 })(document.documentElement);`;
 
@@ -161,7 +162,7 @@ function header(pathname) {
       ${has(site.contact.phoneE164) ? `<a class="header-call" href="tel:${site.contact.phoneE164}">${PHONE_ICO}<span>Appeler</span></a>` : ""}
       <a class="header-cta" href="${site.rdvUrl}">Prendre RDV <svg class="ico-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
     </div>
-    ${has(site.contact.phoneE164) ? `<a class="header-call header-call-sm" href="tel:${site.contact.phoneE164}" aria-label="Appeler le cabinet : ${esc(site.contact.phoneDisplay)}">${PHONE_ICO}</a>` : ""}
+    ${has(site.contact.phoneE164) ? `<a class="header-call header-call-sm" href="tel:${site.contact.phoneE164}" aria-label="Appeler le cabinet">${PHONE_ICO}</a>` : ""}
     <button class="burger" type="button" aria-expanded="false" aria-controls="menu" data-burger>
       <span class="sr-only" data-burger-label>Ouvrir le menu</span><i></i><i></i>
     </button>
@@ -175,7 +176,7 @@ function header(pathname) {
   </nav>
   <div class="menu-actions">
     <a class="btn btn-brass" href="${site.rdvUrl}"><span>Prendre RDV</span></a>
-    ${has(site.contact.phoneE164) ? `<a class="btn btn-ghost" href="tel:${site.contact.phoneE164}">${PHONE_ICO}<span>${esc(site.contact.phoneDisplay)}</span></a>` : ""}
+    ${has(site.contact.phoneE164) ? `<a class="btn btn-ghost" href="tel:${site.contact.phoneE164}">${PHONE_ICO}<span>Appeler le cabinet</span></a>` : ""}
   </div>
   <p class="menu-foot">${esc(site.lawyer.fullName)} · ${esc(site.lawyer.role)}</p>
 </div>`;
@@ -187,7 +188,6 @@ function footer() {
   const addr = [c.address, [c.postalCode, c.city].filter(has).join(" ")].filter(has).join(", ");
   const contactLines = [
     has(addr) ? `<li>${esc(addr)}</li>` : "",
-    has(c.phoneE164) ? `<li><a href="tel:${c.phoneE164}">${esc(c.phoneDisplay)}</a></li>` : "",
     has(c.email) ? `<li><a href="mailto:${c.email}">${esc(c.email)}</a></li>` : "",
     `<li><a href="/#contact">Formulaire de contact</a></li>`,
     `<li><a href="${site.lawyer.linkedin}" target="_blank" rel="noopener">LinkedIn<span class="sr-only"> (nouvel onglet)</span></a></li>`,
@@ -195,13 +195,6 @@ function footer() {
   return `<footer class="site-footer has-bg">
   <div class="sec-bg" aria-hidden="true"><div class="sec-bg-img">${momentImg("", { attrs: ' loading="lazy"' })}</div></div>
   <div class="wrap">
-    <div class="foot-cta">
-      <p>Une question, un projet, un différend ?</p>
-      <div class="foot-actions">
-        ${has(c.phoneE164) ? `<a class="link-arrow foot-link" href="tel:${c.phoneE164}">${PHONE_ICO} ${esc(c.phoneDisplay)}</a>` : ""}
-        <a class="link-arrow foot-link" href="${site.rdvUrl}">Prendre RDV <svg class="ico-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
-      </div>
-    </div>
     <div class="foot-grid">
       <div class="foot-brand">${logoMono("foot-mono")}<p><strong>${esc(site.brand)}</strong><br>${esc(site.lawyer.fullName)}<br>${esc(site.lawyer.role)}</p></div>
       <div><h2>Contact</h2><ul>${contactLines}</ul></div>
@@ -235,8 +228,9 @@ ${head({ title, description, pathname, jsonld, noindex, ogType, heroImage })}
 <body class="${bodyClass}">
 <div class="splash" aria-hidden="true" data-seal>
   <div class="splash-stage">
-    <img class="splash-base" src="/logo/splash-base-1400.webp" srcset="/logo/splash-base-800.webp 800w, /logo/splash-base-1400.webp 1400w" sizes="min(78vw, 640px)" width="2100" height="1190" alt="" fetchpriority="high">
-    <img class="splash-laurel" src="/logo/splash-laurel-1400.webp" srcset="/logo/splash-laurel-800.webp 800w, /logo/splash-laurel-1400.webp 1400w" sizes="min(78vw, 640px)" width="2100" height="1190" alt="">
+    <img class="splash-typo" src="/splash/typographie.webp" width="1600" height="908" alt="" fetchpriority="high">
+    <img class="splash-hm" src="/splash/hm.webp" width="1600" height="908" alt="" fetchpriority="high">
+    <img class="splash-laurel" src="/splash/laurier.webp" width="1600" height="908" alt="" fetchpriority="high">
   </div>
 </div>
 ${header(pathname)}

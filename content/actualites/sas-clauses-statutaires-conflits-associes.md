@@ -4,7 +4,7 @@ date: 2026-11-30
 category: "Droit des sociétés"
 excerpt: "La SAS laisse une grande liberté dans la rédaction des statuts. C'est une force, à condition d'anticiper les situations de désaccord."
 draft: true
-image: "bibliotheque"
+image: "poignee-de-main"
 ---
 
 La société par actions simplifiée est appréciée pour sa souplesse : les associés organisent librement la plupart des règles de fonctionnement dans les statuts. Cette liberté a une contrepartie : ce qui n'est pas prévu peut devenir source de blocage.
