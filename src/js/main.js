@@ -45,9 +45,10 @@
   if (location.pathname === "/") addEventListener("pageshow", (e) => { if (e.persisted && root.classList.contains("motion")) location.reload(); });
   if (seal && getComputedStyle(seal).display !== "none") {
     let gl = null, finished = false;
-    const finish = () => { if (finished) return; finished = true; root.classList.add("seal-skip"); seal.remove(); removeEventListener("keydown", skip); };
+    const finish = () => { if (finished) return; finished = true; root.classList.remove("splash-zoom", "splash-run"); root.classList.add("seal-skip"); seal.remove(); removeEventListener("keydown", skip); };
     const skip = () => { gl ? gl.skip() : finish(); };
-    const fallback = () => { if (gl || finished) return; seal.classList.add("is-css"); setTimeout(finish, 4300); };
+    const fallback = () => { if (gl || finished) return; seal.classList.add("is-css"); setTimeout(() => root.classList.remove("splash-zoom"), 1900); setTimeout(finish, 4300); };
+    root.classList.add("splash-run", "splash-zoom");   // le site attend en retrait derrière le rideau
     seal.addEventListener("click", skip);
     addEventListener("keydown", skip, { once: true });
     const timer = setTimeout(fallback, 1600);   // la 3D a 1,6 s pour être prête, sinon version CSS

@@ -47,12 +47,13 @@ html.js.motion:not(.seal-done) .splash {
 .splash.is-gl .splash-stage { visibility: hidden; }
 .splash.is-open { pointer-events: none; }
 /* Version de secours sans WebGL : même chorégraphie, en CSS */
-.splash.is-css { animation: splashWipe 2.5s 1.75s cubic-bezier(0.45, 0, 0.55, 1) forwards; clip-path: inset(0 0 0 0); }
-.splash.is-css .splash-laurel { transform-origin: 28% 72%; animation: splashLaurel 3.4s 0.6s cubic-bezier(0.45, 0, 0.55, 1) forwards; }
-.splash.is-css .splash-hm, .splash.is-css .splash-typo { animation: splashBase 1.6s 1.5s cubic-bezier(0.45, 0, 0.55, 1) forwards; }
-@keyframes splashLaurel { to { transform: translate3d(120vw, -2vh, 0) rotate(-3deg); opacity: 0; } }
-@keyframes splashBase { to { opacity: 0; transform: translateY(-14px) scale(1.02); } }
-@keyframes splashWipe { to { clip-path: inset(0 0 0 100%); visibility: hidden; pointer-events: none; } }
+.splash.is-css { animation: splashDoors 2s 1.8s cubic-bezier(0.65, 0, 0.35, 1) forwards; clip-path: polygon(0 0, 50% 0, 50% 100%, 50% 100%, 50% 0, 100% 0, 100% 100%, 0 100%); }
+.splash.is-css .splash-laurel { transform-origin: 28% 72%; animation: splashLaurel 2s 1.1s cubic-bezier(0.45, 0, 0.55, 1) forwards; }
+@keyframes splashLaurel { 30% { transform: translate3d(12vw, -1vh, 0) rotate(-2deg); } 60% { transform: translate3d(48vw, 1vh, 0) rotate(2deg); } to { transform: translate3d(110vw, -1vh, 0) rotate(-2deg); } }
+@keyframes splashDoors { to { clip-path: polygon(0 0, 0 0, 0 100%, 100% 100%, 100% 0, 100% 0, 100% 100%, 0 100%); visibility: hidden; pointer-events: none; } }
+/* Le site attend légèrement en retrait derrière le rideau, puis grandit pendant l'ouverture */
+html.splash-run body > :not(.splash) { transition: transform 1.8s cubic-bezier(0.65, 0, 0.35, 1); transform-origin: 50% 50vh; }
+html.splash-run.splash-zoom body > :not(.splash) { transform: scale(0.88); }
 html.seal-skip .splash { display: none !important; }
 
 /* Changement de page : le contenu apparaît en fondu, discrètement */
