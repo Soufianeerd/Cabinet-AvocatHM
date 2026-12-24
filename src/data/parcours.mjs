@@ -74,4 +74,5 @@ export const credits = [
   ["Bibliothèque d'ouvrages anciens", "Thomas Bormans", "https://unsplash.com/photos/IHQHXj3jv6E"],
   ["Plume dorée", "Art Lasovsky", "https://unsplash.com/photos/8XddFc6NkBY"],
   ["Plume et encre", "Aaron Burden", "https://unsplash.com/photos/y02jEX_B0O0"],
+  ["Statue de la Justice et sa balance", "Tingey Injury Law Firm", "https://unsplash.com/@tingeyinjurylawfirm"],
 ];

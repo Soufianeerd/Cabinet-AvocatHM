@@ -111,7 +111,7 @@ for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
   const marquee = html.match(/<div class="marquee"[\s\S]*?<\/div>\s*<\/div>/)[0];
   ok(!/Lyon|Casablanca/.test(marquee) && /Recouvrement/.test(marquee), "Bandeau : domaines seulement, sans Lyon ni Casablanca");
   ok(text.includes("Le droit des affaires n'a pas à être obscur. Vous méritez une avocate qui explique , qui anticipe et qui défend avec clarté, rigueur et loyauté.") || /Vous méritez une avocate qui\s*explique\s*, qui\s*anticipe\s*et qui\s*défend\s*avec clarté, rigueur et loyauté/.test(text), "Conviction : texte exact validé");
-  ok(/class="balance"/.test(html), "Conviction : balance de la justice à droite");
+  ok(/class="manifesto-art"[^>]*>\s*<img src="\/img\/balance-justice-/.test(html), "Conviction : vraie balance de la justice (photo) à droite");
   ok(!/class="counters"/.test(html), "À propos : plus de chiffres clés");
   const bridge = html.match(/<section class="bridge"[\s\S]*?<\/section>/)[0];
   ok(!/CIMAC/.test(bridge) && !/en français et en arabe/.test(bridge) && bridge.includes("Deux cultures juridiques maîtrisées pour les entreprises qui travaillent entre la France et le Maroc"), "Double culture : sans CIMAC, texte franco-marocain validé");
@@ -119,7 +119,7 @@ for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
   ok(!/Temps passé/.test(fees) && (fees.match(/class="fee-card"/g) || []).length === 2 && !/€/.test(fees), "Honoraires : 2 cartes (forfait, résultat), sans « temps passé » ni prix");
   ok(/mediateur-consommation-avocat\.fr/.test(fees) && /Bâtonnier/.test(fees), "Honoraires : lien Médiateur de la consommation + saisine du Bâtonnier");
   const langs = (text.match(/Français, arabe, anglais/g) || []).length;
-  ok(langs === 1 && /Langues/.test(html.match(/<section class="contact"[\s\S]*?<\/section>/)[0]), "Langues affichées une seule fois, dans Contact");
+  ok(langs === 1 && /Langues/.test(html.match(/<section class="contact[^"]*"[\s\S]*?<\/section>/)[0]), "Langues affichées une seule fois, dans Contact");
   ok(text.includes("55 rue Édouard Herriot, 69002 Lyon"), "Adresse du cabinet : 55 rue Édouard Herriot, 69002 Lyon");
   ok((html.match(/href="tel:\+33698321293"/g) || []).length >= 4, "Bouton « Appeler » (tel:+33698321293) : en-tête, ouverture, contact, pied de page, barre mobile");
   ok(/class="header-cta" href="\/#contact">Prendre RDV/.test(html), "Bouton « Prendre RDV » dans l'en-tête");
@@ -133,22 +133,26 @@ for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, seal: true });
   const page = await ctx.newPage();
   await page.goto(BASE + "/", { waitUntil: "commit" }); await page.waitForTimeout(400);
-  ok(await page.locator(".seal-intro").isVisible(), "Sceau : affiché à l'arrivée sur le site");
-  await page.waitForTimeout(2400);
-  ok((await page.locator("[data-seal]").count()) === 0, "Sceau : retiré après ≈ 2 s, le site est utilisable");
+  ok(await page.locator(".splash").isVisible(), "Ouverture : logo sur rideau vert à l'arrivée sur le site");
+  await page.waitForTimeout(2600);
+  ok((await page.locator("[data-seal]").count()) === 0, "Ouverture : retirée après ≈ 2,3 s, le site est utilisable");
   await page.goto(BASE + "/actualites/", { waitUntil: "load" }); await page.waitForTimeout(200);
-  ok(!(await page.locator(".seal-intro").isVisible()), "Sceau : pas rejoué en changeant de page (une fois par visite)");
+  ok(!(await page.locator(".splash").isVisible()), "Ouverture : pas rejoué en changeant de page (une fois par visite)");
+  {
+    const html = fs.readFileSync(path.join(DIST, "index.html"), "utf8");
+    ok(/splash-base-1400\.webp/.test(html) && /splash-laurel-1400\.webp/.test(html), "Ouverture : deux calques (logo sans laurier + branche de laurier seule)");
+  }
   await ctx.close();
   const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 800 }, seal: true, reducedMotion: "reduce" });
   const p2 = await ctx2.newPage();
   await p2.goto(BASE + "/", { waitUntil: "load" });
-  ok(!(await p2.locator(".seal-intro").isVisible()), "Sceau : jamais affiché si l'utilisateur demande moins de mouvement");
+  ok(!(await p2.locator(".splash").isVisible()), "Ouverture : jamais affiché si l'utilisateur demande moins de mouvement");
   await ctx2.close();
   const ctx3 = await browser.newContext({ viewport: { width: 1280, height: 800 }, seal: true });
   const p3 = await ctx3.newPage();
   await p3.goto(BASE + "/", { waitUntil: "commit" }); await p3.waitForTimeout(300);
   await p3.mouse.click(640, 400); await p3.waitForTimeout(100);
-  ok((await p3.locator("[data-seal]").count()) === 0, "Sceau : un clic le passe immédiatement");
+  ok((await p3.locator("[data-seal]").count()) === 0, "Ouverture : un clic le passe immédiatement");
   await ctx3.close();
 }
 

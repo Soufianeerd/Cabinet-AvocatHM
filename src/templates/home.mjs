@@ -22,15 +22,7 @@ const arrow = `<svg class="ico-arrow" viewBox="0 0 24 24" aria-hidden="true"><pa
 /** Reflet lumineux des cartes inclinables (Tilt Card) */
 const glare = `<span class="tilt-glare" aria-hidden="true"></span>`;
 const phoneIco = `<svg class="ico-phone" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5l2.6-.4 1.6 4-2 1.5a12 12 0 0 0 6.6 6.6l1.5-2 4 1.6-.4 2.6a2 2 0 0 1-2 1.7A16.5 16.5 0 0 1 4.9 5.5a2 2 0 0 1 1.7-2z"/></svg>`;
-/** Balance de la justice, dessin au trait (se trace au défilement) */
-const balance = `<svg class="balance" viewBox="0 0 240 240" role="img" aria-label="Balance de la justice" data-balance>
-  <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M120 34v158"/><circle cx="120" cy="28" r="6"/>
-    <path d="M44 62h152"/><path d="M120 62l-6-10h12z"/>
-    <path d="M58 62l-26 70M58 62l26 70"/><path d="M182 62l-26 70M182 62l26 70"/>
-    <path d="M28 132a30 14 0 0 0 60 0z"/><path d="M152 132a30 14 0 0 0 60 0z"/>
-    <path d="M96 192h48M84 206h72"/><path d="M104 192c4-12 28-12 32 0"/>
-  </g></svg>`;
+
 
 export function home({ articles }) {
   const c = site.contact;
@@ -85,7 +77,7 @@ export function home({ articles }) {
       <p class="kicker" data-reveal>Conviction</p>
       <p class="manifesto-text" data-words>Le droit des affaires n'a pas à être obscur. Vous méritez une avocate qui <em>explique</em>, qui <em>anticipe</em> et qui <em>défend</em> avec clarté, rigueur et loyauté.</p>
     </div>
-    <div class="manifesto-art" data-reveal>${balance}</div>
+    <figure class="manifesto-art" data-reveal="clip">${img("balance-justice", "La balance de la justice, tenue par une statue de la Justice en bronze", { sizes: "(min-width: 860px) 36vw, 90vw" })}</figure>
   </div>
 </section>`;
 
@@ -114,7 +106,7 @@ export function home({ articles }) {
 
   /* ---------- 5. EXPERTISES — défilement horizontal + cartes inclinables (fond : le midi) ---------- */
   const expertisesSection = `
-<section class="expertises" id="expertises" aria-labelledby="t-exp">
+<section class="expertises sec-green" id="expertises" aria-labelledby="t-exp">
   <div class="exp-pin">
     <div class="exp-track">
       <div class="exp-intro">
@@ -174,7 +166,7 @@ export function home({ articles }) {
     ["Suivi", "Mise en œuvre, points d'étape réguliers et réponses à vos questions jusqu'à l'issue du dossier."],
   ];
   const method = `
-<section class="method" aria-labelledby="t-method" data-method>
+<section class="method sec-green" aria-labelledby="t-method" data-method>
   <div class="wrap">
     <div class="method-head"><p class="kicker" data-reveal>Méthode</p><h2 id="t-method" class="h2" data-split>Comment se déroule <em>votre accompagnement</em></h2></div>
     <ol class="steps">
@@ -301,7 +293,7 @@ export function home({ articles }) {
   /* ---------- 10. CONTACT ---------- */
   const addr = [c.address, [c.postalCode, c.city].filter(has).join(" ")].filter(has).join(", ");
   const contact = `
-<section class="contact" id="contact" aria-labelledby="t-contact">
+<section class="contact sec-green" id="contact" aria-labelledby="t-contact">
   <div class="wrap contact-grid">
     <div class="contact-side">
       <p class="kicker" data-reveal>Contact</p>

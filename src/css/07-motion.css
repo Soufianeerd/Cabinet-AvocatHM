@@ -29,42 +29,53 @@
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 
-/* ---------- SCEAU D'OUVERTURE : le sceau se détache, puis le site s'ouvre comme un livre ----------
-   Affiché une fois par visite (sessionStorage), seulement avec JavaScript et sans « mouvement réduit ».
-   Durée totale ≈ 1,9 s ; un clic ou une touche le fait disparaître tout de suite (main.js). */
-.seal-intro { display: none; }
-html.js.motion:not(.seal-done) .seal-intro {
-  display: block; position: fixed; inset: 0; z-index: 300; perspective: 1800px; pointer-events: auto; cursor: pointer;
-  animation: sealGone 0.01s 2s forwards;
+/* ==========================================================================
+   ÉCRAN D'OUVERTURE (« splash ») — logo en deux calques, ≈ 2,4 s
+   Calque 1 : rideau vert émeraude profond (#062115), légère texture.
+   Calque 2 : logo sans laurier (HM, MANSOURI Hager, balance et filets, AVOCATE).
+   Calque 3 : branche de laurier seule (static/logo/splash-laurel-*.webp),
+              exactement superposée au calque 2 (mêmes dimensions d'image).
+   Chronologie :
+     0,0 → 0,4 s  logo complet, immobile
+     0,4 → 1,8 s  la branche ondule le long de sa courbe et glisse hors de l'écran à droite
+     0,8 → 2,2 s  le logo s'efface ; le rideau s'ouvre de gauche à droite et révèle le site
+     2,3 s        l'écran est retiré du document (main.js, partie 0)
+   Règles : aucune paillette, aucun éclat, aucune lueur. Une fois par visite,
+   passable d'un clic ou d'une touche, jamais affiché si « mouvement réduit ».
+   ========================================================================== */
+.splash { display: none; }
+html.js.motion:not(.seal-done) .splash {
+  display: grid; place-items: center; position: fixed; inset: 0; z-index: 9999; overflow: hidden; cursor: pointer;
+  background:
+    radial-gradient(70% 60% at 50% 45%, #0b3a26 0%, #062115 62%, #041a10 100%);
+  clip-path: inset(0 0 0 0);
+  animation: splashWipe 1.4s 0.8s cubic-bezier(0.76, 0, 0.24, 1) forwards;
 }
-.seal-cover { position: absolute; top: 0; bottom: 0; width: 50.5%; background:
-  radial-gradient(120% 80% at 50% 50%, var(--royal) 0%, var(--ink) 55%, var(--ink-2) 100%); backface-visibility: hidden; }
-.seal-cover::before { content: ""; position: absolute; inset: 22px; border: 1px solid rgb(176 141 87 / 0.55); }
-.seal-cover-l { left: 0; transform-origin: left center; animation: coverL 1s 0.95s var(--ease-in-out) forwards; }
-.seal-cover-l::before { right: 0; border-right: 0; }
-.seal-cover-r { right: 0; transform-origin: right center; animation: coverR 1s 0.95s var(--ease-in-out) forwards; }
-.seal-cover-r::before { left: 0; border-left: 0; }
-.seal-mark { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: grid; justify-items: center; gap: 1.1rem; animation: sealLift 0.55s 0.7s var(--ease) forwards; }
-.seal-wax { width: clamp(120px, 16vw, 170px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
-  background: radial-gradient(circle at 34% 30%, var(--royal-2), var(--ink) 62%, var(--ink-2));
-  box-shadow: 0 0 0 4px rgb(var(--ink2-rgb) / 0.6), 0 0 0 5px rgb(176 141 87 / 0.7), inset 0 3px 8px rgb(255 255 255 / 0.12), inset 0 -6px 14px rgb(0 0 0 / 0.35), 0 18px 40px rgb(0 0 0 / 0.45);
-  animation: sealPress 0.5s var(--ease) both; }
-.seal-mono { width: 72%; height: auto; filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.5)); }
-.seal-name { margin: 0; text-align: center; font-family: var(--serif); color: var(--brass-lt); font-size: clamp(1.3rem, 2.4vw, 1.9rem); letter-spacing: 0.08em; text-transform: uppercase; animation: sealName 0.6s 0.2s var(--ease) both; }
-.seal-name i { text-transform: none; letter-spacing: 0; }
-.seal-name small { display: block; font-size: 0.5em; letter-spacing: 0.6em; margin-top: 0.4rem; }
-@keyframes sealPress { from { transform: scale(1.7); opacity: 0; } 70% { transform: scale(0.96); opacity: 1; } to { transform: scale(1); } }
-@keyframes sealName { from { opacity: 0; transform: translateY(8px); } }
-@keyframes sealLift { to { transform: translateY(-36px) scale(1.12); opacity: 0; } }
-@keyframes coverL { to { transform: rotateY(-115deg); } }
-@keyframes coverR { to { transform: rotateY(115deg); } }
-@keyframes sealGone { to { visibility: hidden; pointer-events: none; } }
-html.seal-skip .seal-intro { display: none !important; }
+/* Texture discrète (grain du papier / velours), sans lueur */
+html.js.motion:not(.seal-done) .splash::before {
+  content: ""; position: absolute; inset: -20%; opacity: 0.18; pointer-events: none;
+  background: repeating-linear-gradient(115deg, rgb(255 255 255 / 0.025) 0 2px, transparent 2px 7px);
+}
+.splash-stage { position: relative; width: min(78vw, 640px); aspect-ratio: 2100 / 1190; }
+.splash-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+.splash-base { animation: splashBase 0.9s 0.8s cubic-bezier(0.65, 0, 0.35, 1) forwards; }
+.splash-laurel { transform-origin: 28% 72%; animation: splashLaurel 1.4s 0.4s cubic-bezier(0.55, 0, 0.25, 1) forwards; }
+/* La branche suit sa courbe : petites ondulations (montée, descente) tout en filant vers la droite */
+@keyframes splashLaurel {
+  0%   { transform: translate3d(0, 0, 0) rotate(0deg); opacity: 1; }
+  18%  { transform: translate3d(4vw, -1.4vh, 0) rotate(-2.6deg); }
+  38%  { transform: translate3d(18vw, 1.2vh, 0) rotate(2deg); }
+  58%  { transform: translate3d(42vw, -1vh, 0) rotate(-1.6deg); }
+  80%  { transform: translate3d(78vw, 0.8vh, 0) rotate(1.2deg); opacity: 1; }
+  100% { transform: translate3d(120vw, 0, 0) rotate(0deg); opacity: 0; }
+}
+@keyframes splashBase { to { opacity: 0; transform: scale(1.015); } }
+@keyframes splashWipe {
+  0%   { clip-path: inset(0 0 0 0); }
+  100% { clip-path: inset(0 0 0 100%); visibility: hidden; pointer-events: none; }
+}
+html.seal-skip .splash { display: none !important; }
 
 /* Changement de page : le contenu apparaît en fondu, discrètement */
 .motion.seal-done main { animation: pageIn 0.6s var(--ease) both; }
 @keyframes pageIn { from { opacity: 0; transform: translateY(10px); } }
-
-/* Balance de la justice : le trait se dessine quand la section apparaît */
-.motion .balance path, .motion .balance circle { stroke-dasharray: 420; stroke-dashoffset: 420; }
-.motion .is-in .balance path, .motion .is-in .balance circle { stroke-dashoffset: 0; transition: stroke-dashoffset 2.2s var(--ease-in-out); }

@@ -106,7 +106,7 @@ ${heroImage ? `<link rel="preload" as="image" type="image/webp" href="/img/${her
 /* Active les animations seulement si JavaScript est là et si l'utilisateur ne demande pas moins de mouvement */
 document.documentElement.classList.add("js");
 if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("motion");
-/* Sceau d'ouverture : une seule fois par visite, jamais si l'utilisateur demande moins de mouvement */
+/* Écran d'ouverture (logo + laurier) : une seule fois par visite, jamais si l'utilisateur demande moins de mouvement */
 try { if (sessionStorage.getItem("hm-seal") || !document.documentElement.classList.contains("motion")) document.documentElement.classList.add("seal-done"); else sessionStorage.setItem("hm-seal", "1"); } catch (e) { document.documentElement.classList.add("seal-done"); }
 ${MOMENT_BOOT}
 </script>
@@ -192,7 +192,8 @@ function footer() {
     `<li><a href="/#contact">Formulaire de contact</a></li>`,
     `<li><a href="${site.lawyer.linkedin}" target="_blank" rel="noopener">LinkedIn<span class="sr-only"> (nouvel onglet)</span></a></li>`,
   ].join("");
-  return `<footer class="site-footer">
+  return `<footer class="site-footer has-bg">
+  <div class="sec-bg" aria-hidden="true"><div class="sec-bg-img">${momentImg("", { attrs: ' loading="lazy"' })}</div></div>
   <div class="wrap">
     <div class="foot-cta">
       <p>Une question, un projet, un différend ?</p>
@@ -202,7 +203,7 @@ function footer() {
       </div>
     </div>
     <div class="foot-grid">
-      <div class="foot-brand"><img class="foot-logo" src="/logo/logo-or-480.webp" srcset="/logo/logo-or-480.webp 480w, /logo/logo-or-960.webp 960w" sizes="220px" width="1337" height="771" alt="Logo : monogramme HM, Mansouri Hager, Avocate" loading="lazy"><p><strong>${esc(site.brand)}</strong><br>${esc(site.lawyer.fullName)}<br>${esc(site.lawyer.role)}</p></div>
+      <div class="foot-brand">${logoMono("foot-mono")}<p><strong>${esc(site.brand)}</strong><br>${esc(site.lawyer.fullName)}<br>${esc(site.lawyer.role)}</p></div>
       <div><h2>Contact</h2><ul>${contactLines}</ul></div>
       <div><h2>Expertises</h2><ul>${expertises.map((e) => `<li><a href="/expertises/${e.slug}/">${esc(e.title)}</a></li>`).join("")}</ul></div>
       <div><h2>Informations</h2><ul>
@@ -212,7 +213,7 @@ function footer() {
         <li><a href="/mentions-legales/#mediation">Médiateur de la consommation</a></li>
       </ul></div>
     </div>
-    <div class="foot-word" aria-hidden="true">Mansouri</div>
+    <div class="foot-word" aria-hidden="true">Cabinet Mansouri</div>
     <div class="foot-bottom">
       <p>© ${new Date().getFullYear()} ${esc(site.brand)} — Avocate au Barreau de Lyon</p>
       <p>Médiation : <a href="${site.mediator.url}" target="_blank" rel="noopener">${site.mediator.url.replace("https://", "")}<span class="sr-only"> (nouvel onglet)</span></a></p>
@@ -232,9 +233,11 @@ export function page({ title, description, pathname, body, jsonld = [], noindex 
 <html lang="fr" data-theme="${site.theme}">
 ${head({ title, description, pathname, jsonld, noindex, ogType, heroImage })}
 <body class="${bodyClass}">
-<div class="seal-intro" aria-hidden="true" data-seal>
-  <div class="seal-cover seal-cover-l"></div><div class="seal-cover seal-cover-r"></div>
-  <div class="seal-mark"><div class="seal-wax">${logoMono("seal-mono")}</div><p class="seal-name">Mansouri <i>Hager</i><small>Avocate</small></p></div>
+<div class="splash" aria-hidden="true" data-seal>
+  <div class="splash-stage">
+    <img class="splash-base" src="/logo/splash-base-1400.webp" srcset="/logo/splash-base-800.webp 800w, /logo/splash-base-1400.webp 1400w" sizes="min(78vw, 640px)" width="2100" height="1190" alt="" fetchpriority="high">
+    <img class="splash-laurel" src="/logo/splash-laurel-1400.webp" srcset="/logo/splash-laurel-800.webp 800w, /logo/splash-laurel-1400.webp 1400w" sizes="min(78vw, 640px)" width="2100" height="1190" alt="">
+  </div>
 </div>
 ${header(pathname)}
 <main id="contenu" tabindex="-1">

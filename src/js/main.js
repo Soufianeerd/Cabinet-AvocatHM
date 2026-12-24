@@ -36,13 +36,13 @@
   /* ---------- 0. RÉGLAGES COMMUNS ---------- */
   const root = document.documentElement;
 
-  /* ---------- 0. SCEAU D'OUVERTURE : un clic, une touche ou la fin de l'animation le retire ---------- */
+  /* ---------- 0. ÉCRAN D'OUVERTURE (logo + laurier) : un clic, une touche ou la fin de l'animation le retire ---------- */
   const seal = document.querySelector("[data-seal]");
   if (seal) {
     const skip = () => { root.classList.add("seal-skip"); seal.remove(); removeEventListener("keydown", skip); };
     seal.addEventListener("click", skip);
     addEventListener("keydown", skip, { once: true });
-    setTimeout(skip, 2100);
+    setTimeout(skip, 2300); // fin de l'animation CSS (2,2 s) + marge
   }
   const MOTION = root.classList.contains("motion");
   const FINE = matchMedia("(hover: hover) and (pointer: fine)").matches;

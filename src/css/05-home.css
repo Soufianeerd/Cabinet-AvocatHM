@@ -66,10 +66,11 @@ html:not(.motion) .marquee-group + .marquee-group { display: none; }
 .manifesto { padding-block: var(--section); }
 .manifesto-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; }
 .manifesto-text { font-family: var(--serif); font-size: clamp(2rem, 1rem + 3.2vw, 4rem); line-height: 1.12; max-width: 24ch; letter-spacing: -0.01em; margin: 0; }
-.manifesto-art { display: grid; place-items: center; }
-.balance { width: min(100%, 340px); height: auto; color: var(--brass); }
-.balance-bg { fill: none; }
-@media (max-width: 860px) { .manifesto-grid { grid-template-columns: 1fr; } .balance { width: 180px; } .manifesto-art { justify-items: start; } }
+/* Vraie balance de la justice (photo), cadre en arche comme le portrait */
+.manifesto-art { margin: 0; position: relative; overflow: hidden; border-radius: 220px 220px 10px 10px; aspect-ratio: 4 / 5; max-height: calc(100svh - 160px); justify-self: end; width: min(100%, 420px); background: var(--ivory-2); box-shadow: 0 40px 70px -50px rgb(var(--ink-rgb) / 0.6); }
+.manifesto-art > img { width: 100%; height: 100%; object-fit: cover; object-position: 38% 40%; }
+.manifesto-art::after { content: ""; position: absolute; inset: 0; border: 1px solid rgb(176 141 87 / 0.5); border-radius: inherit; pointer-events: none; }
+@media (max-width: 860px) { .manifesto-grid { grid-template-columns: 1fr; } .manifesto-art { justify-self: start; width: min(100%, 320px); aspect-ratio: 1; } }
 .manifesto-text em { color: var(--royal); }
 /* Les mots passent du gris (contraste 3:1 minimum, gros texte) à l'encre au défilement */
 .motion .manifesto-text .w { color: var(--fade); }
@@ -330,3 +331,25 @@ html:not(.motion) .steps-line span { transform: none; }
   .city { aspect-ratio: 16 / 9; }
   .bridge-points p { font-size: 0.9rem; }
 }
+
+/* ---------- SECTIONS « VERT ROI » (expertises, méthode, contact) ----------
+   Fond vert profond du thème, textes clairs, accents dorés : alternent avec les sections ivoire. */
+.sec-green { background: radial-gradient(120% 90% at 85% 0%, var(--royal) 0%, var(--ink) 55%, var(--ink-2) 100%) !important; color: var(--ivory) !important; }
+.sec-green .kicker { color: var(--brass-lt); }
+.sec-green .h2 em, .sec-green .contact-title em { color: var(--brass-lt) !important; }
+.sec-green .exp-intro p, .sec-green .contact-side > p, .sec-green .contact-note { color: var(--soft-dk); }
+.sec-green .exp-card { border-color: transparent; box-shadow: 0 30px 60px -36px rgb(0 0 0 / 0.6); }
+.sec-green .exp-card:focus-within { box-shadow: 0 0 0 3px var(--brass-lt); }
+.sec-green .steps-line { background: var(--line-dk); }
+.sec-green .steps-line span { background: linear-gradient(90deg, var(--brass), var(--brass-lt)); }
+.sec-green .step { background: rgb(var(--ivory-rgb) / 0.07); border-color: var(--line-dk); color: var(--ivory); }
+.sec-green .step-num { color: var(--brass-lt); }
+.sec-green .step p { color: var(--soft-dk); }
+.sec-green .step::before { background: var(--brass-lt); }
+.sec-green .contact-list div { border-color: var(--line-dk); }
+.sec-green .contact-list dt { color: var(--brass-lt); }
+.sec-green .contact-list a { color: var(--ivory); }
+.sec-green .contact-call { background: var(--brass-lt); color: var(--ink-2); }
+.sec-green .contact-call::before { background: var(--ivory); }
+.sec-green .contact-form { color: var(--ink); box-shadow: 0 40px 80px -40px rgb(0 0 0 / 0.6); }
+.sec-green :focus-visible { outline-color: var(--brass-lt); }
