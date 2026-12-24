@@ -81,7 +81,7 @@ export const monogram = (cls = "", label = "") =>
 /* ---------- 3. HEAD ---------- */
 function head({ title, description, pathname, jsonld = [], noindex = false, ogType = "website", heroImage = "" }) {
   const url = site.url + pathname;
-  const full = title.includes("Cabinet HM") ? title : `${title} | Cabinet HM`;
+  const full = title.includes(site.brand) ? title : `${title} | ${site.brand}`;
   return `<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -89,16 +89,16 @@ function head({ title, description, pathname, jsonld = [], noindex = false, ogTy
 <meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${url}">
 ${noindex ? '<meta name="robots" content="noindex, follow">' : ""}
-<meta name="theme-color" content="#14213D">
+<meta name="theme-color" content="#12382B">
 <meta property="og:type" content="${ogType}">
 <meta property="og:locale" content="fr_FR">
-<meta property="og:site_name" content="Cabinet HM">
+<meta property="og:site_name" content="Cabinet MANSOURI Avocat">
 <meta property="og:title" content="${esc(full)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${site.url}/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 ${heroImage ? `<link rel="preload" as="image" type="image/webp" href="/img/${heroImage}-1280.webp" imagesrcset="${srcsetOf(heroImage)}" imagesizes="100vw">` : ""}
 <link rel="stylesheet" href="/css/site.css">
@@ -106,6 +106,8 @@ ${heroImage ? `<link rel="preload" as="image" type="image/webp" href="/img/${her
 /* Active les animations seulement si JavaScript est là et si l'utilisateur ne demande pas moins de mouvement */
 document.documentElement.classList.add("js");
 if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("motion");
+/* Sceau d'ouverture : une seule fois par visite, jamais si l'utilisateur demande moins de mouvement */
+try { if (sessionStorage.getItem("hm-seal") || !document.documentElement.classList.contains("motion")) document.documentElement.classList.add("seal-done"); else sessionStorage.setItem("hm-seal", "1"); } catch (e) { document.documentElement.classList.add("seal-done"); }
 ${MOMENT_BOOT}
 </script>
 <script defer src="/js/vendor/gsap.min.js"></script>
@@ -117,14 +119,22 @@ ${jsonld.map((d) => `<script type="application/ld+json">${JSON.stringify(d).repl
 }
 
 /* ---------- 4. EN-TÊTE ---------- */
+/* « Témoignages » n'apparaît que lorsque la section est activée (vrais avis uniquement). */
 const NAV = [
   ["/#cabinet", "Le cabinet"],
   ["/#expertises", "Expertises"],
   ["/#parcours", "Parcours"],
   ["/#honoraires", "Honoraires"],
+  ...(site.showTestimonials ? [["/#temoignages", "Témoignages"]] : []),
   ["/actualites/", "Actualités"],
   ["/#contact", "Contact"],
 ];
+/* En-tête d'ordinateur : « Contact » est porté par le bouton « Prendre RDV » (le menu mobile garde tout) */
+const NAV_DESK = NAV.filter(([h]) => h !== "/#contact");
+const PHONE_ICO = `<svg class="ico-phone" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5l2.6-.4 1.6 4-2 1.5a12 12 0 0 0 6.6 6.6l1.5-2 4 1.6-.4 2.6a2 2 0 0 1-2 1.7A16.5 16.5 0 0 1 4.9 5.5a2 2 0 0 1 1.7-2z"/></svg>`;
+/** Monogramme doré (logo détouré). Version « foncée » pour les fonds clairs. */
+export const logoMono = (cls = "", deep = false) =>
+  `<img class="${cls}" src="/logo/monogramme-or${deep ? "-fonce" : ""}-192.webp" srcset="/logo/monogramme-or${deep ? "-fonce" : ""}-96.webp 96w, /logo/monogramme-or${deep ? "-fonce" : ""}-192.webp 192w, /logo/monogramme-or${deep ? "-fonce" : ""}-384.webp 384w" sizes="96px" width="861" height="405" alt="">`;
 
 function header(pathname) {
   const cur = (href) => (href === "/actualites/" && pathname.startsWith("/actualites") ? ' aria-current="page"' : "");
@@ -143,11 +153,15 @@ function header(pathname) {
 <div class="progress" aria-hidden="true"><span></span></div>
 <header class="site-header" data-header>
   <div class="wrap header-in">
-    <a class="brand" href="/" aria-label="Cabinet HM — accueil">${monogram("brand-mono")}<span class="brand-name">Cabinet HM</span></a>
+    <a class="brand" href="/" aria-label="${esc(site.brand)} — accueil">${logoMono("brand-mono")}<span class="brand-name">Cabinet <b>MANSOURI</b> Avocat</span></a>
     <nav class="nav" aria-label="Navigation principale">
-      <ul>${NAV.map(([h, l]) => (h === "/#expertises" ? dropdown : `<li><a class="nav-link" href="${h}"${cur(h)}>${l}</a></li>`)).join("")}</ul>
+      <ul>${NAV_DESK.map(([h, l]) => (h === "/#expertises" ? dropdown : `<li><a class="nav-link" href="${h}"${cur(h)}>${l}</a></li>`)).join("")}</ul>
     </nav>
-    <a class="header-cta" href="/#contact">Écrire au cabinet <svg class="ico-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+    <div class="header-actions">
+      ${has(site.contact.phoneE164) ? `<a class="header-call" href="tel:${site.contact.phoneE164}">${PHONE_ICO}<span>Appeler</span></a>` : ""}
+      <a class="header-cta" href="${site.rdvUrl}">Prendre RDV <svg class="ico-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+    </div>
+    ${has(site.contact.phoneE164) ? `<a class="header-call header-call-sm" href="tel:${site.contact.phoneE164}" aria-label="Appeler le cabinet : ${esc(site.contact.phoneDisplay)}">${PHONE_ICO}</a>` : ""}
     <button class="burger" type="button" aria-expanded="false" aria-controls="menu" data-burger>
       <span class="sr-only" data-burger-label>Ouvrir le menu</span><i></i><i></i>
     </button>
@@ -159,6 +173,10 @@ function header(pathname) {
       h === "/#expertises" ? `<ul class="menu-sub">${expertises.map((e) => `<li><a href="/expertises/${e.slug}/">${esc(e.title)}</a></li>`).join("")}</ul>` : ""
     }</li>`).join("")}</ol>
   </nav>
+  <div class="menu-actions">
+    <a class="btn btn-brass" href="${site.rdvUrl}"><span>Prendre RDV</span></a>
+    ${has(site.contact.phoneE164) ? `<a class="btn btn-ghost" href="tel:${site.contact.phoneE164}">${PHONE_ICO}<span>${esc(site.contact.phoneDisplay)}</span></a>` : ""}
+  </div>
   <p class="menu-foot">${esc(site.lawyer.fullName)} · ${esc(site.lawyer.role)}</p>
 </div>`;
 }
@@ -174,15 +192,17 @@ function footer() {
     `<li><a href="/#contact">Formulaire de contact</a></li>`,
     `<li><a href="${site.lawyer.linkedin}" target="_blank" rel="noopener">LinkedIn<span class="sr-only"> (nouvel onglet)</span></a></li>`,
   ].join("");
-  return `<footer class="site-footer has-bg">
-  <div class="sec-bg" aria-hidden="true"><div class="sec-bg-img">${momentImg("", { attrs: ' loading="lazy"' })}</div></div>
+  return `<footer class="site-footer">
   <div class="wrap">
     <div class="foot-cta">
       <p>Une question, un projet, un différend ?</p>
-      <a class="link-arrow foot-link" href="/#contact">Écrire au cabinet <svg class="ico-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+      <div class="foot-actions">
+        ${has(c.phoneE164) ? `<a class="link-arrow foot-link" href="tel:${c.phoneE164}">${PHONE_ICO} ${esc(c.phoneDisplay)}</a>` : ""}
+        <a class="link-arrow foot-link" href="${site.rdvUrl}">Prendre RDV <svg class="ico-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+      </div>
     </div>
     <div class="foot-grid">
-      <div class="foot-brand">${monogram("foot-mono")}<p><strong>Cabinet HM</strong><br>${esc(site.lawyer.fullName)}<br>${esc(site.lawyer.role)}</p></div>
+      <div class="foot-brand"><img class="foot-logo" src="/logo/logo-or-480.webp" srcset="/logo/logo-or-480.webp 480w, /logo/logo-or-960.webp 960w" sizes="220px" width="1337" height="771" alt="Logo : monogramme HM, Mansouri Hager, Avocate" loading="lazy"><p><strong>${esc(site.brand)}</strong><br>${esc(site.lawyer.fullName)}<br>${esc(site.lawyer.role)}</p></div>
       <div><h2>Contact</h2><ul>${contactLines}</ul></div>
       <div><h2>Expertises</h2><ul>${expertises.map((e) => `<li><a href="/expertises/${e.slug}/">${esc(e.title)}</a></li>`).join("")}</ul></div>
       <div><h2>Informations</h2><ul>
@@ -192,9 +212,9 @@ function footer() {
         <li><a href="/mentions-legales/#mediation">Médiateur de la consommation</a></li>
       </ul></div>
     </div>
-    <div class="foot-word" aria-hidden="true">Cabinet HM</div>
+    <div class="foot-word" aria-hidden="true">Mansouri</div>
     <div class="foot-bottom">
-      <p>© ${new Date().getFullYear()} Cabinet HM — Avocate au Barreau de Lyon</p>
+      <p>© ${new Date().getFullYear()} ${esc(site.brand)} — Avocate au Barreau de Lyon</p>
       <p>Médiation : <a href="${site.mediator.url}" target="_blank" rel="noopener">${site.mediator.url.replace("https://", "")}<span class="sr-only"> (nouvel onglet)</span></a></p>
     </div>
   </div>
@@ -202,16 +222,20 @@ function footer() {
 <script>document.querySelectorAll("img[data-moment-img]:not([src])").forEach(function(i){window.hmMoment&&hmMoment(i)})</script>
 <nav class="dock" aria-label="Actions rapides">
   ${has(site.contact.phoneE164) ? `<a href="tel:${site.contact.phoneE164}">Appeler</a>` : ""}
-  <a class="dock-main" href="/#contact">Prendre rendez-vous</a>
+  <a class="dock-main" href="${site.rdvUrl}">Prendre RDV</a>
 </nav>`;
 }
 
 /* ---------- 6. GABARIT DE PAGE ---------- */
 export function page({ title, description, pathname, body, jsonld = [], noindex = false, ogType, bodyClass = "", heroImage = "" }) {
   return `<!doctype html>
-<html lang="fr">
+<html lang="fr" data-theme="${site.theme}">
 ${head({ title, description, pathname, jsonld, noindex, ogType, heroImage })}
 <body class="${bodyClass}">
+<div class="seal-intro" aria-hidden="true" data-seal>
+  <div class="seal-cover seal-cover-l"></div><div class="seal-cover seal-cover-r"></div>
+  <div class="seal-mark"><div class="seal-wax">${logoMono("seal-mono")}</div><p class="seal-name">Mansouri <i>Hager</i><small>Avocate</small></p></div>
+</div>
 ${header(pathname)}
 <main id="contenu" tabindex="-1">
 ${body}

@@ -35,6 +35,15 @@
 
   /* ---------- 0. RÉGLAGES COMMUNS ---------- */
   const root = document.documentElement;
+
+  /* ---------- 0. SCEAU D'OUVERTURE : un clic, une touche ou la fin de l'animation le retire ---------- */
+  const seal = document.querySelector("[data-seal]");
+  if (seal) {
+    const skip = () => { root.classList.add("seal-skip"); seal.remove(); removeEventListener("keydown", skip); };
+    seal.addEventListener("click", skip);
+    addEventListener("keydown", skip, { once: true });
+    setTimeout(skip, 2100);
+  }
   const MOTION = root.classList.contains("motion");
   const FINE = matchMedia("(hover: hover) and (pointer: fine)").matches;
   const hasGsap = typeof window.gsap !== "undefined" && typeof window.ScrollTrigger !== "undefined";
@@ -279,7 +288,7 @@
       } else if (c.nodeType === 1) walk(c);
     });
     walk(el);
-    gsap.to($$(".w", el), { color: (i, w) => (w.closest("em") ? "#1e3a8a" : "#14213d"), stagger: 0.08, ease: "none", scrollTrigger: { trigger: el, start: "top 80%", end: "bottom 45%", scrub: true } });
+    gsap.to($$(".w", el), { color: (i, w) => getComputedStyle(root).getPropertyValue(w.closest("em") ? "--royal" : "--ink").trim(), stagger: 0.08, ease: "none", scrollTrigger: { trigger: el, start: "top 80%", end: "bottom 45%", scrub: true } });
   });
 
   /* ---------- 9. PARALLAXE ---------- */
@@ -422,22 +431,25 @@
     const status = $("[data-status]", form);
     const label = $("[data-submit-label]", form);
     const submit = $(".btn-submit", form);
-    const LABELS = { nom: "Nom et prénom", email: "E-mail", telephone: "Téléphone", objet: "Objet", message: "Message", consentement: "Consentement" };
+    const LABELS = { objet: "Objet", nom: "Nom et prénom", email: "E-mail", telephone: "Téléphone", consentement: "Consentement" };
     const touched = new Set();
 
     const rules = {
+      objet: (v) => (!v ? "Choisissez l'objet de votre demande." : ""),
       nom: (v) => (!v.trim() ? "Indiquez votre nom." : v.trim().length < 2 ? "Votre nom doit comporter au moins 2 caractères." : ""),
       email: (v) => (!v.trim() ? "Indiquez votre adresse e-mail." : !/^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[a-z]{2,}$/i.test(v.trim()) ? "L'adresse e-mail n'est pas valide. Exemple : nom@domaine.fr" : ""),
-      telephone: (v) => (v.trim() && !/^\+?[0-9 .()-]{6,20}$/.test(v.trim()) ? "Le numéro de téléphone n'est pas valide. Exemple : 06 12 34 56 78" : ""),
-      objet: (v) => (!v ? "Choisissez l'objet de votre demande." : ""),
-      message: (v) => (!v.trim() ? "Décrivez brièvement votre demande." : v.trim().length < 20 ? "Votre message doit comporter au moins 20 caractères." : ""),
+      telephone: (v) => (!v.trim() ? "Indiquez un numéro où Me Mansouri peut vous rappeler." : !/^\+?[0-9 .()-]{6,20}$/.test(v.trim()) ? "Le numéro de téléphone n'est pas valide. Exemple : 06 12 34 56 78" : ""),
       consentement: (_, el) => (!el.checked ? "Vous devez accepter le traitement de vos données pour envoyer votre demande." : ""),
     };
     const input = (name) => form.elements[name];
+    /* Groupe de pastilles (boutons radio) : l'état d'erreur se pose sur le groupe, le focus va à la première pastille */
+    const group = (name) => $(`[data-chips="${name}"]`, form);
+    const target = (name) => group(name) || input(name);
+    const first = (name) => (group(name) ? $("input", group(name)) : input(name));
 
     function check(name, announce = false) {
-      const el = input(name);
-      const msg = rules[name](el.value, el);
+      const el = target(name);
+      const msg = rules[name](input(name).value, input(name));
       const err = $(`#${name}-err`, form);
       el.setAttribute("aria-invalid", msg ? "true" : "false");
       const base = (el.getAttribute("aria-describedby") || "").split(" ").filter((x) => x && x !== `${name}-err`);
@@ -448,9 +460,10 @@
       return msg;
     }
     Object.keys(rules).forEach((name) => {
+      if (group(name)) { $$("input", group(name)).forEach((r) => r.addEventListener("change", () => { touched.add(name); check(name); })); return; }
       const el = input(name);
       el.addEventListener("blur", () => { touched.add(name); check(name, true); });
-      el.addEventListener(el.type === "checkbox" || el.tagName === "SELECT" ? "change" : "input", () => { if (touched.has(name)) check(name); });
+      el.addEventListener(el.type === "checkbox" ? "change" : "input", () => { if (touched.has(name)) check(name); });
     });
 
     form.addEventListener("submit", async (e) => {
@@ -460,7 +473,7 @@
       Object.keys(rules).forEach((n) => touched.add(n));
       if (errors.length) {
         summary.innerHTML = `<h4>${errors.length === 1 ? "1 champ est à corriger" : `${errors.length} champs sont à corriger`}</h4><ul>${errors
-          .map(([n, m]) => `<li><a href="#f-${n}">${LABELS[n]} : ${m}</a></li>`)
+          .map(([n, m]) => `<li><a href="#${first(n).id}">${LABELS[n]} : ${m}</a></li>`)
           .join("")}</ul>`;
         summary.hidden = false;
         summary.focus();
@@ -494,8 +507,8 @@
     });
     $("[data-again]", done)?.addEventListener("click", () => {
       done.hidden = true; form.hidden = false; touched.clear();
-      Object.keys(rules).forEach((n) => { input(n).removeAttribute("aria-invalid"); $(`#${n}-err`, form).hidden = true; });
-      input("nom").focus();
+      Object.keys(rules).forEach((n) => { target(n).removeAttribute("aria-invalid"); $(`#${n}-err`, form).hidden = true; });
+      first("objet").focus();
     });
   }
 })();

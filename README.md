@@ -83,3 +83,20 @@ docs/                guide de publication, informations à fournir
 - Les animations sont coupées si le système demande de réduire les animations ; sans JavaScript, tout le contenu reste lisible.
 - Aucun cookie, aucun traceur, aucun service tiers chargé : pas de bandeau cookies nécessaire.
 - Déontologie : pas de « spécialiste », pas de témoignage, pas de promesse de résultat ; médiateur de la consommation et règles de la profession dans les mentions légales.
+
+## Version « Cabinet MANSOURI Avocat » (décembre 2026)
+
+Réglages rapides, tous dans `src/data/site.mjs` :
+
+| Réglage | Où | Valeurs |
+|---|---|---|
+| Thème de couleurs | `theme` | `"vert"` (par défaut), `"bleu"`, `"rouge"`, `"ivoire"` — couleurs définies dans `src/css/01-tokens.css` |
+| Bouton « Prendre RDV » | `rdvUrl` | `"/#contact"` (formulaire) ou un lien Calendly / Cal.com |
+| Témoignages | `showTestimonials` + `src/data/temoignages.mjs` | `false` tant qu'il n'y a pas d'avis réels, spontanés et non sollicités (RIN). Le lien du menu et la section apparaissent dès que c'est `true` et qu'il y a au moins un avis |
+| Avis Google | `reviewsUrl` | lien de la fiche Google, affiché avec les témoignages |
+| Téléphone, adresse, e-mail | `contact` | e-mail provisoire à remplacer par l'adresse Zimbra en janvier |
+
+- **Logo** : détouré depuis le fichier vert fourni, dans `static/logo/` (or clair pour fonds sombres, or foncé pour fonds clairs, monogramme seul pour l'en-tête et le favicon).
+- **Sceau d'ouverture** : à la première arrivée sur le site, le sceau au monogramme se détache et la page s'ouvre comme un livre (≈ 2 s). Une fois par visite, passable d'un clic ou d'une touche, jamais affiché si l'utilisateur demande moins d'animations. Code : `partials.mjs` (balise `data-seal`), `07-motion.css`, `main.js` partie 0.
+- **Formulaire** : objet et domaine en pastilles cliquables, nom, e-mail et téléphone obligatoires, message facultatif. Envoi par Netlify Forms (inchangé).
+- **À faire côté back-end (phase 2)** : rappels avec Resend (accusé de réception, e-mail à l'avocate avec les boutons « 30 min / 1 h / dans la journée », confirmation au prospect, fichier .ics), espace d'administration (thème, témoignages, honoraires), DNS OVH vers Netlify sans toucher aux MX Zimbra.

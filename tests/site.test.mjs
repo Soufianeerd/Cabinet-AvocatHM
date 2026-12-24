@@ -35,6 +35,9 @@ const BASE = `http://localhost:${server.address().port}`;
 let pass = 0, fail = 0;
 const ok = (c, l) => { if (c) pass++; else fail++; console.log(`${c ? "✔" : "✘"} ${l}`); };
 const browser = await chromium.launch({ executablePath: process.env.CHROME || "/usr/bin/google-chrome", args: ["--no-sandbox"] });
+/* Le sceau d'ouverture ne s'affiche qu'une fois par visite : on le considère déjà vu, sauf dans son propre test */
+const _newContext = browser.newContext.bind(browser);
+browser.newContext = async (opts = {}) => { const { seal, ...o } = opts; const c = await _newContext(o); if (!seal) await c.addInitScript(() => { try { sessionStorage.setItem("hm-seal", "1"); } catch {} }); return c; };
 
 const PAGES = ["/", "/expertises/droit-des-societes/", "/expertises/contrats-droit-commercial/", "/expertises/contentieux-commercial/", "/expertises/arbitrage-mediation/",
   "/actualites/", ...fs.readdirSync("content/actualites").filter((f) => f.endsWith(".md")).map((f) => `/actualites/${f.replace(".md", "")}/`),
@@ -81,18 +84,90 @@ for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
   ok(await page.evaluate(() => document.activeElement?.matches("[data-summary]")), "Envoi incomplet → récapitulatif des erreurs focalisé");
   ok((await page.locator("[data-summary] a").count()) === 4, "Récapitulatif : un lien par champ à corriger (4)");
   ok(!(await page.getByRole("checkbox").isChecked()), "Case de consentement non pré-cochée");
+  await page.locator(".chip", { hasText: "Rendez-vous urgent" }).click();
+  await page.locator(".chip", { hasText: "Droit des sociétés" }).click();
+  ok((await page.locator('[data-chips="objet"]').getAttribute("aria-invalid")) === "false", "Pastille « Objet » cliquée : l'erreur disparaît");
   await page.getByLabel("Nom et prénom").fill("Jeanne Test");
-  await page.getByLabel("Objet").selectOption("Rendez-vous");
-  await page.locator("#f-domaine").selectOption("Droit des sociétés");
-  await page.getByLabel("Votre message").fill("Bonjour, je souhaite créer une SAS avec deux associés et rédiger un pacte.");
+  await page.getByLabel("Téléphone").fill("06 12 34 56 78");
+  await page.getByLabel("Message").fill("Création d'une SAS avec deux associés.");
   await page.getByRole("checkbox").check();
   const n0 = posts.length;
   await page.getByRole("button", { name: "Envoyer ma demande" }).click();
   await page.getByRole("heading", { name: "Votre demande a bien été envoyée" }).waitFor({ timeout: 5000 });
   const body = new URLSearchParams(posts[n0] || "");
-  ok(posts.length === n0 + 1 && body.get("form-name") === "contact" && body.get("email") === "jeanne.test@exemple.fr" && body.get("objet") === "Rendez-vous" && body.get("consentement") === "oui" && body.get("bot-field") === "",
+  ok(posts.length === n0 + 1 && body.get("form-name") === "contact" && body.get("email") === "jeanne.test@exemple.fr" && body.get("objet") === "Rendez-vous urgent" && body.get("domaine") === "Droit des sociétés" && body.get("telephone") === "06 12 34 56 78" && body.get("consentement") === "oui" && body.get("bot-field") === "",
     "Envoi au format Netlify Forms (form-name, champs, consentement, champ piège vide)");
   ok(await page.evaluate(() => document.activeElement?.matches("[data-done]")), "Confirmation affichée et focalisée");
+  await ctx.close();
+}
+
+// ── 2 bis. Contenus validés par la cliente ──
+{
+  const html = fs.readFileSync(path.join(DIST, "index.html"), "utf8");
+  const text = html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+  ok(/<html lang="fr" data-theme="vert">/.test(html), "Thème vert par défaut (data-theme, 4 thèmes prêts : vert, bleu, rouge, ivoire)");
+  ok(text.includes("De Lyon à Casablanca, une vision sans frontières du droit des affaires.") && text.includes("Une double culture juridique française et marocaine"), "Ouverture : titre et mention de la double culture");
+  ok(!/depuis 2017|Depuis 2017|7 ans d/.test(text), "Plus de « depuis 2017 » ni de « 7 ans d'expérience »");
+  const marquee = html.match(/<div class="marquee"[\s\S]*?<\/div>\s*<\/div>/)[0];
+  ok(!/Lyon|Casablanca/.test(marquee) && /Recouvrement/.test(marquee), "Bandeau : domaines seulement, sans Lyon ni Casablanca");
+  ok(text.includes("Le droit des affaires n'a pas à être obscur. Vous méritez une avocate qui explique , qui anticipe et qui défend avec clarté, rigueur et loyauté.") || /Vous méritez une avocate qui\s*explique\s*, qui\s*anticipe\s*et qui\s*défend\s*avec clarté, rigueur et loyauté/.test(text), "Conviction : texte exact validé");
+  ok(/class="balance"/.test(html), "Conviction : balance de la justice à droite");
+  ok(!/class="counters"/.test(html), "À propos : plus de chiffres clés");
+  const bridge = html.match(/<section class="bridge"[\s\S]*?<\/section>/)[0];
+  ok(!/CIMAC/.test(bridge) && !/en français et en arabe/.test(bridge) && bridge.includes("Deux cultures juridiques maîtrisées pour les entreprises qui travaillent entre la France et le Maroc"), "Double culture : sans CIMAC, texte franco-marocain validé");
+  const fees = html.match(/<section class="fees"[\s\S]*?<\/section>/)[0];
+  ok(!/Temps passé/.test(fees) && (fees.match(/class="fee-card"/g) || []).length === 2 && !/€/.test(fees), "Honoraires : 2 cartes (forfait, résultat), sans « temps passé » ni prix");
+  ok(/mediateur-consommation-avocat\.fr/.test(fees) && /Bâtonnier/.test(fees), "Honoraires : lien Médiateur de la consommation + saisine du Bâtonnier");
+  const langs = (text.match(/Français, arabe, anglais/g) || []).length;
+  ok(langs === 1 && /Langues/.test(html.match(/<section class="contact"[\s\S]*?<\/section>/)[0]), "Langues affichées une seule fois, dans Contact");
+  ok(text.includes("55 rue Édouard Herriot, 69002 Lyon"), "Adresse du cabinet : 55 rue Édouard Herriot, 69002 Lyon");
+  ok((html.match(/href="tel:\+33698321293"/g) || []).length >= 4, "Bouton « Appeler » (tel:+33698321293) : en-tête, ouverture, contact, pied de page, barre mobile");
+  ok(/class="header-cta" href="\/#contact">Prendre RDV/.test(html), "Bouton « Prendre RDV » dans l'en-tête");
+  ok(!/id="temoignages"/.test(html) && !/href="\/#temoignages"/.test(html), "Témoignages masqués tant qu'il n'y a pas d'avis réels (aucun faux témoignage)");
+  ok(/Stage \/ Alternance en cabinet d(&#39;|')avocat/.test(html) && /Cabinet Méniri/.test(html), "Parcours : « Stage / Alternance en cabinet d'avocat — Cabinet Méniri »");
+  ok(!/Cabinet HM/.test(html) && /Cabinet <b>MANSOURI<\/b> Avocat/.test(html), "Nom : Cabinet MANSOURI Avocat partout");
+}
+
+// ── 2 ter. Sceau d'ouverture : une fois par visite ──
+{
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, seal: true });
+  const page = await ctx.newPage();
+  await page.goto(BASE + "/", { waitUntil: "commit" }); await page.waitForTimeout(400);
+  ok(await page.locator(".seal-intro").isVisible(), "Sceau : affiché à l'arrivée sur le site");
+  await page.waitForTimeout(2400);
+  ok((await page.locator("[data-seal]").count()) === 0, "Sceau : retiré après ≈ 2 s, le site est utilisable");
+  await page.goto(BASE + "/actualites/", { waitUntil: "load" }); await page.waitForTimeout(200);
+  ok(!(await page.locator(".seal-intro").isVisible()), "Sceau : pas rejoué en changeant de page (une fois par visite)");
+  await ctx.close();
+  const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 800 }, seal: true, reducedMotion: "reduce" });
+  const p2 = await ctx2.newPage();
+  await p2.goto(BASE + "/", { waitUntil: "load" });
+  ok(!(await p2.locator(".seal-intro").isVisible()), "Sceau : jamais affiché si l'utilisateur demande moins de mouvement");
+  await ctx2.close();
+  const ctx3 = await browser.newContext({ viewport: { width: 1280, height: 800 }, seal: true });
+  const p3 = await ctx3.newPage();
+  await p3.goto(BASE + "/", { waitUntil: "commit" }); await p3.waitForTimeout(300);
+  await p3.mouse.click(640, 400); await p3.waitForTimeout(100);
+  ok((await p3.locator("[data-seal]").count()) === 0, "Sceau : un clic le passe immédiatement");
+  await ctx3.close();
+}
+
+// ── 2 quater. En-tête : jamais sur deux lignes, quelle que soit la largeur ──
+for (const w of [1920, 1440, 1366, 1280, 1261, 1260, 1024, 768, 390, 360]) {
+  const ctx = await browser.newContext({ viewport: { width: w, height: 800 } });
+  const page = await ctx.newPage();
+  await page.goto(BASE + "/", { waitUntil: "load" });
+  const r = await page.evaluate(() => {
+    const hd = document.querySelector(".header-in").getBoundingClientRect();
+    const vis = [...document.querySelectorAll(".brand, .nav-link, .header-actions a, .header-call-sm, .burger")].filter((e) => e.offsetParent && e.getBoundingClientRect().width);
+    const rects = vis.map((e) => e.getBoundingClientRect());
+    const oneLine = vis.every((e) => { const rs = e.getClientRects(); return rs.length === 1 || e.classList.contains("brand"); }) && [...document.querySelectorAll(".nav-link, .brand-name")].filter((e) => e.offsetParent).every((e) => e.getBoundingClientRect().height < 50);
+    const inside = rects.every((q) => q.top >= hd.top - 1 && q.bottom <= hd.bottom + 1 && q.right <= innerWidth + 1 && q.left >= -1);
+    let overlap = false;
+    for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) { const a = rects[i], b = rects[j]; if (vis[i].contains(vis[j]) || vis[j].contains(vis[i])) continue; if (a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1) overlap = true; }
+    return { oneLine, inside, overlap };
+  });
+  ok(r.oneLine && r.inside && !r.overlap, `${w}px : en-tête sur une ligne, rien ne déborde ni ne se chevauche`);
   await ctx.close();
 }
 
@@ -108,8 +183,10 @@ for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
   ok((await burger.getAttribute("aria-expanded")) === "true" && (await page.evaluate(() => document.activeElement?.closest("[data-menu]") !== null)), "Menu mobile ouvert au clavier, focus dans le menu");
   await page.keyboard.press("Escape"); await page.waitForTimeout(800);
   ok((await burger.getAttribute("aria-expanded")) === "false" && (await page.evaluate(() => document.activeElement?.hasAttribute("data-burger"))) && (await page.locator("[data-menu]").isHidden()), "Échap ferme le menu et rend le focus au bouton");
-  await page.getByRole("tab", { name: "Vision" }).focus(); await page.keyboard.press("ArrowRight");
-  ok((await page.getByRole("tab", { name: "Engagements" }).getAttribute("aria-selected")) === "true" && (await page.locator("#panel-engagements").isVisible()), "Onglets : flèche droite → « Engagements » affiché");
+  await page.getByRole("tab", { name: "Expérience professionnelle" }).focus(); await page.keyboard.press("ArrowRight");
+  ok((await page.getByRole("tab", { name: "Formation" }).getAttribute("aria-selected")) === "true" && (await page.locator("#panel-form").isVisible()), "Onglets du parcours : flèche droite → « Formation » affiché");
+  await page.locator('[data-chips="objet"] input').first().focus(); await page.keyboard.press("ArrowRight");
+  ok(await page.evaluate(() => document.activeElement?.value === "Rendez-vous urgent" && document.activeElement.checked), "Pastilles du formulaire utilisables au clavier (flèches)");
   const box = await page.locator(".dock-main").boundingBox();
   ok(box && box.height >= 44, `Bouton d'action mobile ≥ 44 px (${box && Math.round(box.height)} px)`);
   await ctx.close();
@@ -170,15 +247,16 @@ for (const [w, h] of [[1440, 900], [1366, 768], [1920, 1080]]) {
   ok(trop.length === 0, `${w}×${h} : chaque section tient dans l'écran${trop.length ? ` (trop hautes : ${trop.join(", ")})` : ""}`);
   const cards = await page.locator(".exp-card").evaluateAll((l) => l.map((c) => c.getBoundingClientRect()));
   ok(cards.length === 4 && cards.every((r) => r.right <= w && r.left >= 0) && new Set(cards.map((r) => Math.round(r.top))).size === 1, `${w}×${h} : les 4 cartes d'expertise visibles côte à côte`);
-  await page.locator('.hero-cta a[href="#expertises"]').click(); await page.waitForTimeout(2200);
+  await page.locator(".dd-btn").hover(); await page.waitForTimeout(300);
+  await page.locator(".dd-all").click(); await page.waitForTimeout(2200);
   const op = await page.locator(".exp-card").evaluateAll((l) => l.map((c) => +getComputedStyle(c).opacity));
   const ex = await page.locator("#expertises").boundingBox();
-  ok(op.every((o) => o === 1) && Math.abs(ex.y - 70) <= 3, `${w}×${h} : « Découvrir les expertises » → section entière, 4 cartes affichées`);
+  ok(op.every((o) => o === 1) && Math.abs(ex.y - 70) <= 3, `${w}×${h} : menu « Vue d'ensemble des expertises » → section entière, 4 cartes affichées`);
   await page.locator(".header-cta").click(); await page.waitForTimeout(2200);
   const c = await page.locator("#contact").boundingBox();
   ok(Math.abs(c.y - 70) <= 3 && c.y + c.height <= h + 2, `${w}×${h} : « Écrire au cabinet » (haut) → section contact entière, sous l'en-tête (haut ${Math.round(c.y)} px, bas ${Math.round(c.y + c.height)} px)`);
   await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(400);
-  await page.locator(".foot-link").click(); await page.waitForTimeout(2200);
+  await page.locator('.foot-link[href$="#contact"]').click(); await page.waitForTimeout(2200);
   const c2 = await page.locator("#contact").boundingBox();
   ok(Math.abs(c2.y - 70) <= 3, `${w}×${h} : « Écrire au cabinet » (pied de page) → section contact (haut ${Math.round(c2.y)} px)`);
   await ctx.close();

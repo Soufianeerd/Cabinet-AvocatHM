@@ -8,9 +8,11 @@
  *  (en-tête, contact, pied de page, mentions légales, données Google).
  */
 export const site = {
-  brand: "Cabinet HM",
+  brand: "Cabinet MANSOURI Avocat",
+  /** Thème de couleurs : "vert" (par défaut), "bleu", "rouge" ou "ivoire". */
+  theme: "vert",
   /** Adresse définitive du site, sans « / » final (balises Google, sitemap). */
-  url: process.env.SITE_URL || process.env.URL || "https://cabinet-hm.netlify.app",
+  url: process.env.SITE_URL || "https://avocat-mansouri.com",
 
   lawyer: {
     fullName: "Me Hager Mansouri",
@@ -25,11 +27,12 @@ export const site = {
   },
 
   contact: {
-    address: "", // ex. "12 rue de la République"
-    postalCode: "",
+    address: "55 rue Édouard Herriot",
+    postalCode: "69002",
     city: "Lyon",
-    phoneDisplay: "", // ex. "04 78 00 00 00"
-    phoneE164: "", // ex. "+33478000000"
+    phoneDisplay: "06 98 32 12 93",
+    phoneE164: "+33698321293",
+    /** E-mail provisoire : remplacer par l'adresse professionnelle (Zimbra) en janvier. */
     email: "mansourihager@gmail.com",
     hours: "", // ex. "Du lundi au vendredi, 9 h – 19 h"
   },
@@ -48,6 +51,19 @@ export const site = {
     hourlyRate: "", // ex. "200 € HT"
     firstMeeting: "", // ex. "Premier échange téléphonique de 15 minutes offert"
     legalAid: "",
+  },
+
+  /** Bouton « Prendre RDV » : "#contact" (formulaire) ou un lien externe (Calendly, Cal.com…). */
+  rdvUrl: "/#contact",
+
+  /** Témoignages : false tant qu'il n'y a pas d'avis réels, spontanés et non sollicités (déontologie). */
+  showTestimonials: false,
+  /** Lien vers la fiche d'avis Google, dès qu'elle existe (sinon laisser vide). */
+  reviewsUrl: "",
+
+  batonnier: {
+    name: "Bâtonnier de l'Ordre des avocats du Barreau de Lyon",
+    url: "https://www.barreaulyon.com",
   },
 
   mediator: {

@@ -15,7 +15,7 @@
 .btn:hover::before, .btn:focus-visible::before { transform: none; }
 .btn-brass { background: var(--brass-lt); color: var(--ink); }
 .btn-brass::before { background: var(--ivory); }
-.btn-ghost { border-color: rgb(246 241 231 / 0.5); color: var(--ivory); }
+.btn-ghost { border-color: rgb(var(--ivory-rgb) / 0.5); color: var(--ivory); }
 .btn-ghost::before { background: var(--ivory); }
 .btn-ghost:hover, .btn-ghost:focus-visible { color: var(--ink); }
 .btn-dark { background: var(--ink); color: var(--ivory); }
@@ -72,12 +72,12 @@
 .field label { display: block; font-weight: 600; font-size: 0.92rem; margin-bottom: 0.3rem; }
 .field .opt { font-weight: 400; color: var(--muted); }
 .field input, .field select, .field textarea {
-  width: 100%; min-height: 46px; padding: 0.6rem 0.9rem; border: 1px solid rgb(20 33 61 / 0.35); border-radius: var(--radius); background: #fff;
+  width: 100%; min-height: 46px; padding: 0.6rem 0.9rem; border: 1px solid rgb(var(--ink-rgb) / 0.35); border-radius: var(--radius); background: #fff;
   transition: border-color 0.3s, box-shadow 0.3s;
 }
 .field textarea { resize: vertical; min-height: 96px; }
 .field input:hover, .field select:hover, .field textarea:hover { border-color: var(--ink); }
-.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--royal); box-shadow: 0 0 0 4px rgb(30 58 138 / 0.14); outline: none; }
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--royal); box-shadow: 0 0 0 4px rgb(var(--royal-rgb) / 0.14); outline: none; }
 .field [aria-invalid="true"] { border: 2px solid var(--error); }
 .hint { margin: 0.25rem 0 0; font-size: 0.82rem; color: var(--muted); }
 .err { margin: 0.4rem 0 0; font-size: 0.92rem; font-weight: 600; color: var(--error); display: flex; gap: 0.4rem; }
@@ -111,7 +111,7 @@
 .phero-img { min-height: min(78vh, 760px); display: flex; align-items: flex-end; }
 .phero-bg { position: absolute; inset: -8% 0; z-index: -2; }
 .phero-bg img { width: 100%; height: 100%; object-fit: cover; }
-.phero-img::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(12 21 41 / 0.55), rgb(12 21 41 / 0.35) 40%, rgb(12 21 41 / 0.92)); }
+.phero-img::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(var(--ink2-rgb) / 0.55), rgb(var(--ink2-rgb) / 0.35) 40%, rgb(var(--ink2-rgb) / 0.92)); }
 .phero-in { position: relative; }
 .phero .kicker { color: var(--brass-lt); }
 .phero-title { font-size: clamp(2.6rem, 1.2rem + 5vw, 6rem); max-width: 22ch; text-wrap: balance; }
@@ -151,3 +151,21 @@
 .tilt-glare { position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit; opacity: 0; transition: opacity 0.4s;
   background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgb(255 255 255 / 0.38), transparent 55%); mix-blend-mode: soft-light; }
 [data-tilt]:hover .tilt-glare { opacity: 1; }
+
+/* ---------- Pastilles cliquables du formulaire (boutons radio) ---------- */
+.chips-field { border: 0; margin: 0; padding: 0; min-width: 0; }
+.chips-field legend { font-weight: 600; font-size: 0.92rem; margin-bottom: 0.45rem; padding: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.chip { position: relative; cursor: pointer; }
+.chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.chip span { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 40px; padding: 0.45rem 0.95rem; border: 1px solid var(--line); border-radius: 99px; background: var(--paper); font-size: 0.88rem; line-height: 1.2; transition: background 0.25s, border-color 0.25s, color 0.25s; }
+.chip:hover span { border-color: var(--ink); }
+.chip input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--ivory); }
+.chip input:checked + span::before { content: ""; width: 0.55rem; height: 0.3rem; border: solid currentColor; border-width: 0 0 2px 2px; rotate: -45deg; translate: 0 -2px; }
+.chip input:focus-visible + span { outline: 3px solid var(--royal); outline-offset: 2px; }
+.chips[aria-invalid="true"] .chip span { border-color: var(--error); }
+
+/* Fin du formulaire : consentement et bouton d'envoi côte à côte (empilés sur mobile) */
+.form-end { display: grid; grid-template-columns: 1fr auto; gap: 0.8rem 1.4rem; align-items: center; }
+.form-end .form-foot { justify-content: flex-end; }
+@media (max-width: 640px) { .form-end { grid-template-columns: 1fr; } .form-end .form-foot { justify-content: stretch; } .form-end .btn-submit { width: 100%; justify-content: center; } }

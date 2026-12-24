@@ -16,7 +16,7 @@ const ctaBand = (t = "Un premier échange ?", d = "Décrivez votre situation en 
 <section class="cta-band">
   <div class="wrap cta-band-in" data-reveal>
     <h2 class="h2">${esc(t)}</h2><p>${esc(d)}</p>
-    <a class="btn btn-brass" href="/#contact" data-magnetic><span>Prendre rendez-vous</span>${arrow}</a>
+    <a class="btn btn-brass" href="/#contact" data-magnetic><span>Prendre RDV</span>${arrow}</a>
   </div>
 </section>`;
 
@@ -76,7 +76,7 @@ ${pageHero({
       <div class="aside-card">
         <h2>Un premier échange ?</h2>
         <p>Décrivez votre situation : le cabinet vous indique comment il peut vous aider.</p>
-        <a class="btn btn-brass" href="/#contact"><span>Prendre rendez-vous</span>${arrow}</a>
+        <a class="btn btn-brass" href="/#contact"><span>Prendre RDV</span>${arrow}</a>
       </div>
       <nav class="aside-nav" aria-label="Autres domaines"><h2>Autres domaines</h2><ul>${expertises
         .filter((x) => x !== e)
@@ -125,7 +125,7 @@ ${pageHero({
 </div></section>${ctaBand()}`;
   return page({
     title: "Actualités du droit des affaires",
-    description: "Articles du Cabinet HM, avocate à Lyon : droit des sociétés, contrats, contentieux commercial, arbitrage et médiation.",
+    description: "Articles du Cabinet MANSOURI Avocat, avocate à Lyon : droit des sociétés, contrats, contentieux commercial, arbitrage et médiation.",
     pathname: "/actualites/",
     body,
   });
@@ -170,7 +170,7 @@ ${pageHero({ title: "Mentions légales", crumbs: [{ href: "/", label: "Accueil" 
 <div class="wrap-narrow prose legal">
   <h2>Éditeur du site</h2>
   <dl>
-    ${row("Cabinet", "Cabinet HM")}
+    ${row("Cabinet", "Cabinet MANSOURI Avocat")}
     ${row("Avocate", site.lawyer.fullName)}
     ${row("Structure d'exercice", l.structure)}
     ${row("Adresse", addr)}
@@ -191,13 +191,13 @@ ${pageHero({ title: "Mentions légales", crumbs: [{ href: "/", label: "Accueil" 
   <h2>Hébergement</h2><p>${esc(l.host)}</p>
   ${has(l.webDesigner) ? `<h2>Conception</h2><p>${esc(l.webDesigner)}</p>` : ""}
   <h2>Propriété intellectuelle</h2>
-  <p>Les textes, le monogramme et l'identité visuelle du Cabinet HM sont protégés. Les articles ont une vocation d'information générale et ne constituent pas une consultation juridique.</p>
+  <p>Les textes, le monogramme et l'identité visuelle du Cabinet MANSOURI Avocat sont protégés. Les articles ont une vocation d'information générale et ne constituent pas une consultation juridique.</p>
   <h2>Crédits photographiques</h2>
   <p>Portrait de Me Hager Mansouri : fourni par le cabinet. Photographies de Lyon aux différents moments de la journée : créations originales réalisées pour le site.</p>
   <p>Autres photographies Unsplash (licence Unsplash), retouchées aux couleurs du cabinet :</p>
   <ul>${credits.map(([s, a, u]) => `<li>${esc(s)} — <a href="${u}" target="_blank" rel="noopener">${esc(a)}<span class="sr-only"> (nouvel onglet)</span></a></li>`).join("")}</ul>
 </div>`;
-  return page({ title: "Mentions légales", description: "Mentions légales du site du Cabinet HM, avocate au Barreau de Lyon.", pathname: "/mentions-legales/", body });
+  return page({ title: "Mentions légales", description: "Mentions légales du site du Cabinet MANSOURI Avocat, avocate au Barreau de Lyon.", pathname: "/mentions-legales/", body });
 }
 
 /* ---------- 5. CONFIDENTIALITÉ & COOKIES ---------- */
@@ -206,7 +206,7 @@ export function privacyPage() {
 ${pageHero({ title: "Politique de confidentialité", crumbs: [{ href: "/", label: "Accueil" }, { label: "Confidentialité" }] })}
 <div class="wrap-narrow prose">
   <p>Le respect de votre vie privée et le secret professionnel sont au cœur du métier d'avocat. Cette page explique quelles données sont collectées via ce site, pourquoi, et quels sont vos droits.</p>
-  <h2>Responsable du traitement</h2><p>${esc(site.lawyer.fullName)}, Cabinet HM${has(site.contact.email) ? `, ${esc(site.contact.email)}` : ""}.</p>
+  <h2>Responsable du traitement</h2><p>${esc(site.lawyer.fullName)}, Cabinet MANSOURI Avocat${has(site.contact.email) ? `, ${esc(site.contact.email)}` : ""}.</p>
   <h2>Données collectées</h2><p>Via le formulaire de contact uniquement : nom, adresse e-mail, téléphone (facultatif), objet, domaine concerné et message.</p>
   <h2>Finalité et base légale</h2><p>Répondre à votre demande et, le cas échéant, préparer une relation avocat-client. Base légale : votre consentement, exprimé en cochant la case prévue, et les mesures précontractuelles prises à votre demande.</p>
   <h2>Destinataires</h2><p>${esc(site.lawyer.fullName)}, seule destinataire des demandes, et l'hébergeur du site, Netlify, qui reçoit et transmet le formulaire (prestataire situé aux États-Unis ; transferts encadrés par les garanties prévues par le RGPD). Vos données ne sont jamais vendues ni utilisées à des fins publicitaires.</p>
@@ -216,7 +216,7 @@ ${pageHero({ title: "Politique de confidentialité", crumbs: [{ href: "/", label
   <h2>Sécurité</h2><p>Le formulaire est transmis de façon chiffrée (HTTPS). Il n'est pas conçu pour recevoir des documents ou des informations sensibles.</p>
   <h2>Cookies</h2><p>Voir la page <a href="/cookies/">Cookies</a>.</p>
 </div>`;
-  return page({ title: "Politique de confidentialité", description: "Comment le Cabinet HM traite les données personnelles transmises via son site.", pathname: "/confidentialite/", body });
+  return page({ title: "Politique de confidentialité", description: "Comment le Cabinet MANSOURI Avocat traite les données personnelles transmises via son site.", pathname: "/confidentialite/", body });
 }
 
 export function cookiesPage() {
@@ -227,7 +227,7 @@ ${pageHero({ title: "Cookies", crumbs: [{ href: "/", label: "Accueil" }, { label
   <p>C'est pourquoi aucun bandeau de consentement ne s'affiche. Les polices, scripts et images sont servis directement par le site, sans service tiers. La météo de Lyon affichée sur l'accueil est obtenue par le serveur du site (service Open-Meteo), sans cookie et sans transmettre vos données.</p>
   <p>Si un outil de mesure d'audience ou une carte interactive était ajouté plus tard, il ne serait activé qu'après votre accord, conformément aux recommandations de la CNIL.</p>
 </div>`;
-  return page({ title: "Cookies", description: "Le site du Cabinet HM ne dépose aucun cookie.", pathname: "/cookies/", body });
+  return page({ title: "Cookies", description: "Le site du Cabinet MANSOURI Avocat ne dépose aucun cookie.", pathname: "/cookies/", body });
 }
 
 /* ---------- 6. MERCI & 404 ---------- */
@@ -235,7 +235,7 @@ export function thanksPage() {
   const body = `
 ${pageHero({ title: "Merci, votre demande <em>a bien été envoyée.</em>", intro: "Me Mansouri a reçu votre message et vous répondra dans les meilleurs délais.", crumbs: [{ href: "/", label: "Accueil" }, { label: "Demande envoyée" }] })}
 <div class="wrap-narrow prose"><p><a class="link-arrow" href="/">Retour à l'accueil ${arrow}</a></p></div>`;
-  return page({ title: "Demande envoyée", description: "Votre demande a bien été transmise au Cabinet HM.", pathname: "/merci/", body, noindex: true });
+  return page({ title: "Demande envoyée", description: "Votre demande a bien été transmise au Cabinet MANSOURI Avocat.", pathname: "/merci/", body, noindex: true });
 }
 
 export function notFoundPage() {

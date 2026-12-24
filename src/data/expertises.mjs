@@ -12,7 +12,7 @@ export const expertises = [
     benefit: "Créer, organiser et faire évoluer votre société sur des bases solides.",
     seoTitle: "Avocat droit des sociétés à Lyon",
     seoDescription:
-      "Création de société, statuts, pacte d'associés, assemblées et cessions de titres : Cabinet HM, avocate en droit des sociétés à Lyon.",
+      "Création de société, statuts, pacte d'associés, assemblées et cessions de titres : Cabinet MANSOURI Avocat, avocate en droit des sociétés à Lyon.",
     intro: [
       "Les statuts et les accords entre associés fixent les règles du jeu pour des années. Une clause mal pensée se paie souvent au moment d'un désaccord ou d'une cession.",
       "Le cabinet vous aide à choisir une structure adaptée à votre projet, à rédiger des documents clairs et à sécuriser les grandes étapes de la vie de votre société.",
@@ -49,7 +49,7 @@ export const expertises = [
     benefit: "Des contrats clairs qui protègent votre activité et limitent les litiges.",
     seoTitle: "Avocat droit des contrats et droit commercial à Lyon",
     seoDescription:
-      "Rédaction et négociation de contrats commerciaux, conditions générales de vente, contrats de prestation et de partenariat : Cabinet HM, avocate à Lyon.",
+      "Rédaction et négociation de contrats commerciaux, conditions générales de vente, contrats de prestation et de partenariat : Cabinet MANSOURI Avocat, avocate à Lyon.",
     intro: [
       "Un contrat bien rédigé dit ce qui se passe quand tout va bien, et surtout quand quelque chose se passe mal : retard, impayé, rupture, désaccord.",
       "Le cabinet rédige, relit et négocie vos contrats, en langage clair, pour qu'ils servent réellement votre activité.",
@@ -85,7 +85,7 @@ export const expertises = [
     benefit: "Défendre vos intérêts lorsqu'un différend commercial ne se règle pas à l'amiable.",
     seoTitle: "Avocat contentieux commercial et recouvrement à Lyon",
     seoDescription:
-      "Impayés, litiges clients et fournisseurs, rupture de contrat, conflits entre associés : Cabinet HM vous conseille et vous représente à Lyon.",
+      "Impayés, litiges clients et fournisseurs, rupture de contrat, conflits entre associés : Cabinet MANSOURI Avocat vous conseille et vous représente à Lyon.",
     intro: [
       "Un impayé ou un litige avec un partenaire pèse sur votre trésorerie et votre temps. Il faut d'abord évaluer la situation avec lucidité : vos preuves, vos chances, les coûts et les délais.",
       "Le cabinet privilégie une solution négociée lorsqu'elle est possible, et vous représente devant les juridictions lorsque c'est nécessaire.",
@@ -121,7 +121,7 @@ export const expertises = [
     benefit: "Des voies discrètes et adaptées pour régler un différend commercial.",
     seoTitle: "Avocat arbitrage et médiation commerciale à Lyon",
     seoDescription:
-      "Clauses compromissoires, médiation, arbitrage interne et international : Cabinet HM accompagne les entreprises à Lyon, avec une double culture juridique française et marocaine.",
+      "Clauses compromissoires, médiation, arbitrage interne et international : Cabinet MANSOURI Avocat accompagne les entreprises à Lyon, avec une double culture juridique française et marocaine.",
     intro: [
       "Tous les litiges ne doivent pas finir devant un tribunal. La médiation et l'arbitrage permettent de choisir son interlocuteur, son calendrier et, souvent, la discrétion.",
       "Formée à l'arbitrage international à Casablanca, au sein d'un cabinet et du Centre International de Médiation et d'Arbitrage de Casablanca (CIMAC), Me Mansouri vous accompagne de la rédaction de la clause jusqu'à la procédure.",

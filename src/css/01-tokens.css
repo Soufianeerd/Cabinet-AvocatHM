@@ -2,23 +2,27 @@
    01 · JETONS DE DESIGN — couleurs, typographie, rythmes
    Modifier une couleur ici la change sur tout le site.
    ============================================================ */
-:root {
-  /* Couleurs de la marque */
-  --ivory: #f6f1e7;      /* fond principal (crème) */
-  --ivory-2: #ede4d1;    /* crème plus soutenu */
-  --ink: #14213d;        /* encre : texte et sections sombres */
-  --ink-2: #0c1529;      /* encre profonde */
-  --royal: #1e3a8a;      /* bleu roi */
-  --royal-2: #2a4db0;
-  --brass: #b08d57;      /* laiton : filets, détails (jamais en texte sur fond clair) */
-  --brass-lt: #d9bf8f;   /* laiton clair : texte sur fond sombre */
-  --brass-dk: #7a5a28;   /* laiton foncé : texte sur fond clair (contraste AA) */
-  --muted: #4a5470;      /* texte secondaire sur fond clair */
-  --muted-dk: #c9cfdd;   /* texte secondaire sur fond sombre */
-  --line: rgb(20 33 61 / 0.14);
-  --line-dk: rgb(246 241 231 / 0.16);
+:root, [data-theme="vert"] {
+  /* Couleurs du thème — vert (par défaut). Les autres thèmes plus bas ne changent que ces valeurs.
+     Le futur espace d'administration n'aura qu'à poser data-theme="bleu|rouge|ivoire" sur <html>. */
+  --ivory: #faf8f3;      /* fond principal (ivoire lumineux) */
+  --ivory-2: #f0ede4;    /* surfaces secondaires (gris perle chaud) */
+  --paper: #ffffff;      /* cartes */
+  --ink: #12382b;        /* encre : texte, sections sombres */
+  --ink-2: #0b261d;      /* encre profonde (pied de page, menu) */
+  --royal: #1d5c45;      /* couleur d'accent (liens, mots en italique) */
+  --royal-2: #2a7559;
+  --ink-rgb: 18 56 43; --ink2-rgb: 11 38 29; --ivory-rgb: 250 248 243; --royal-rgb: 29 92 69;
+  --brass: #b08d57;      /* or / laiton : filets, détails (jamais en texte sur fond clair) */
+  --brass-lt: #dcc08f;   /* or clair : texte sur fond sombre */
+  --brass-dk: #7a5a28;   /* or foncé : texte sur fond clair (contraste AA) */
+  --muted: #4a5a53;      /* texte secondaire sur fond clair */
+  --muted-dk: #c9d6cf;   /* texte secondaire sur fond sombre */
+  --soft-dk: #e2e9e5;    /* texte courant sur fond sombre */
+  --fade: #7d8a84;       /* mots du manifeste avant défilement (gros texte, contraste ≥ 3:1) */
+  --line: rgb(var(--ink-rgb) / 0.13);
+  --line-dk: rgb(var(--ivory-rgb) / 0.16);
   --error: #9b1c1c;
-
   /* Typographie */
   --serif: "Times New Roman", Times, "Liberation Serif", serif;
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -37,4 +41,22 @@
   /* Mouvement */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* ---------- Autres thèmes (pastilles du futur espace d'administration) ---------- */
+[data-theme="bleu"] {
+  --ink: #14213d; --ink-2: #0c1529; --royal: #1e3a8a; --royal-2: #2a4db0;
+  --ink-rgb: 20 33 61; --ink2-rgb: 12 21 41; --royal-rgb: 30 58 138;
+  --muted: #4a5470; --muted-dk: #c9cfdd; --soft-dk: #dfe3ec; --fade: #7a8299;
+}
+[data-theme="rouge"] {
+  --ink: #3b1219; --ink-2: #260a0f; --royal: #8c1d2c; --royal-2: #a8293a;
+  --ink-rgb: 59 18 25; --ink2-rgb: 38 10 15; --royal-rgb: 140 29 44;
+  --muted: #5e4a4d; --muted-dk: #dccbcd; --soft-dk: #efe3e4; --fade: #8f7d80;
+}
+[data-theme="ivoire"] {
+  --ivory: #fbfaf7; --ivory-2: #f3f1ec;
+  --ink: #26292e; --ink-2: #17191c; --royal: #6b5226; --royal-2: #7d6131;
+  --ink-rgb: 38 41 46; --ink2-rgb: 23 25 28; --royal-rgb: 107 82 38;
+  --muted: #55585e; --muted-dk: #cfd0d3; --soft-dk: #e6e6e8; --fade: #85878c;
 }

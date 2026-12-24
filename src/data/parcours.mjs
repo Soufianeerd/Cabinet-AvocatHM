@@ -4,6 +4,7 @@
  * Ajouter une étape = ajouter un objet { period, title, place, detail? }.
  */
 export const experiences = [
+  { period: "Depuis décembre 2026", title: "Avocate au Barreau de Lyon", place: "Cabinet MANSOURI Avocat, Lyon", highlight: true },
   {
     period: "Mars – sept. 2026",
     title: "Contentieux commercial et droit des sociétés",
@@ -22,7 +23,7 @@ export const experiences = [
     place: "Centre International de Médiation et d'Arbitrage de Casablanca (CIMAC)",
     detail: "Conduite administrative des procédures, travail avec des praticiens de différentes nationalités, veille sur les règlements d'arbitrage.",
   },
-  { period: "Févr. – juin 2025", title: "Exercice en cabinet d'avocats", place: "Cabinet de Maître Meniri, Lyon" },
+  { period: "Févr. – juin 2025", title: "Stage / Alternance en cabinet d'avocat", place: "Cabinet Méniri, Lyon" },
   {
     period: "2023 – 2024",
     title: "Présidente de MH Consulting",
