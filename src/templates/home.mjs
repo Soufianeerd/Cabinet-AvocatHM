@@ -50,7 +50,7 @@ export function home({ articles }) {
       </h1>
       <p class="hero-sub"><strong>Une double culture juridique française et marocaine</strong> au service des entreprises, de leurs dirigeants et de leurs associés.</p>
       <div class="hero-cta">
-        <a class="btn btn-brass" href="${site.rdvUrl}" data-magnetic><span>Prendre RDV</span>${arrow}</a>
+        <a class="btn btn-brass" href="${site.rdvUrl}"${site.rdvAttrs} data-magnetic><span>Prendre RDV</span>${arrow}</a>
         ${tel ? `<a class="btn btn-ghost" href="tel:${tel}">${phoneIco}<span>Appeler le cabinet</span></a>` : ""}
       </div>
     </div>
@@ -252,19 +252,24 @@ export function home({ articles }) {
 </section>`;
 
   /* ---------- 8 bis. TÉMOIGNAGES — affichés seulement avec de vrais avis (site.showTestimonials) ---------- */
-  const reviews =
-    site.showTestimonials && temoignages.length
-      ? `
+  const reviewsHref = site.reviewsUrl || "https://www.google.com/search?q=" + encodeURIComponent("Cabinet MANSOURI Avocat Lyon avis");
+  const reviewsBtn = `<a class="link-arrow review-google" href="${reviewsHref}" target="_blank" rel="noopener">${temoignages.length ? "Voir les avis Google" : "Donner mon avis sur Google"}<span class="sr-only"> (nouvel onglet)</span> ${arrow}</a>`;
+  const reviews = site.showTestimonials
+    ? `
 <section class="reviews" id="temoignages" aria-labelledby="t-reviews">
   <div class="wrap">
     <div class="news-head"><div><p class="kicker" data-reveal>Témoignages</p><h2 id="t-reviews" class="h2" data-split>Ils ont confié <em>leur dossier</em></h2></div>
-      ${site.reviewsUrl ? `<a class="link-arrow" href="${site.reviewsUrl}" target="_blank" rel="noopener">Voir les avis Google<span class="sr-only"> (nouvel onglet)</span> ${arrow}</a>` : ""}</div>
-    <ul class="review-grid">${temoignages
-      .map((t) => `<li class="review" data-reveal><span class="review-ini" aria-hidden="true">${esc(t.author.charAt(0))}</span><blockquote><p>${esc(t.quote)}</p></blockquote><p class="review-by"><b>${esc(t.author)}</b>${t.role ? ` · ${esc(t.role)}` : ""}${t.topic ? `<br><span>${esc(t.topic)}</span>` : ""}</p></li>`)
-      .join("")}</ul>
+      ${temoignages.length ? reviewsBtn : ""}</div>
+    ${
+      temoignages.length
+        ? `<ul class="review-grid">${temoignages
+            .map((t) => `<li class="review" data-reveal><span class="review-ini" aria-hidden="true">${esc(t.author.charAt(0))}</span><blockquote><p>${esc(t.quote)}</p></blockquote><p class="review-by"><b>${esc(t.author)}</b>${t.role ? ` · ${esc(t.role)}` : ""}${t.topic ? `<br><span>${esc(t.topic)}</span>` : ""}</p></li>`)
+            .join("")}</ul>`
+        : `<div class="review-empty" data-reveal><span class="review-ini" aria-hidden="true">“</span><p>Les premiers retours des clients du cabinet seront publiés ici, avec leur accord. Vous avez été accompagné par Me Mansouri ? Vous pouvez partager votre expérience sur Google.</p>${reviewsBtn}</div>`
+    }
   </div>
 </section>`
-      : "";
+    : "";
 
   /* ---------- 9. ACTUALITÉS ---------- */
   const news = articles.length

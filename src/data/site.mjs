@@ -53,13 +53,17 @@ export const site = {
     legalAid: "",
   },
 
-  /** Bouton « Prendre RDV » : "#contact" (formulaire) ou un lien externe (Calendly, Cal.com…). */
-  rdvUrl: "/#contact",
+  /** Bouton « Prendre RDV » : formulaire du site par défaut, ou lien externe (Calendly, Cal.com…)
+   *  défini dans la variable d'environnement Netlify RDV_URL — aucune autre modification nécessaire. */
+  rdvUrl: process.env.RDV_URL || "/#contact",
+  get rdvAttrs() { return /^https?:/.test(this.rdvUrl) ? ' target="_blank" rel="noopener"' : ""; },
 
-  /** Témoignages : false tant qu'il n'y a pas d'avis réels, spontanés et non sollicités (déontologie). */
-  showTestimonials: false,
-  /** Lien vers la fiche d'avis Google, dès qu'elle existe (sinon laisser vide). */
-  reviewsUrl: "",
+  /** Témoignages : section + onglet du menu. Interrupteur en 1 clic (true / false).
+   *  Les avis eux-mêmes sont dans src/data/temoignages.mjs (uniquement des avis réels). */
+  showTestimonials: true,
+  /** Lien de la fiche Google (avis) : variable Netlify REVIEWS_URL ou valeur ici.
+   *  Vide : le bouton mène à la recherche Google du cabinet. */
+  reviewsUrl: process.env.REVIEWS_URL || "",
 
   batonnier: {
     name: "Bâtonnier de l'Ordre des avocats du Barreau de Lyon",

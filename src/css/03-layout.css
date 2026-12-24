@@ -97,9 +97,9 @@ body.menu-open { overflow: hidden; }
 body.menu-open .site-header { color: var(--ivory); background: transparent; box-shadow: none; backdrop-filter: none; transform: none; }
 
 .brand-mono, .burger { flex: none; }
-/* En dessous de 1260 px, le menu passe dans le burger : il ne peut jamais se mettre sur deux lignes */
+/* En dessous de 1360 px, le menu passe dans le burger : il ne peut jamais se mettre sur deux lignes */
 .nav > ul { gap: clamp(1.1rem, 1.6vw, 2rem); }
-@media (max-width: 1260px) {
+@media (max-width: 1360px) {
   .site-header .nav, .site-header .header-actions { display: none; }
   .burger { display: block; }
   .header-call-sm { display: inline-flex; border: 1px solid currentColor; }

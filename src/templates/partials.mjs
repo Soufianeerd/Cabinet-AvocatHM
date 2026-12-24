@@ -162,7 +162,7 @@ function header(pathname) {
     </nav>
     <div class="header-actions">
       ${has(site.contact.phoneE164) ? `<a class="header-call" href="tel:${site.contact.phoneE164}">${PHONE_ICO}<span>Appeler</span></a>` : ""}
-      <a class="header-cta" href="${site.rdvUrl}">Prendre RDV <svg class="ico-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
+      <a class="header-cta" href="${site.rdvUrl}"${site.rdvAttrs}>Prendre RDV <svg class="ico-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
     </div>
     ${has(site.contact.phoneE164) ? `<a class="header-call header-call-sm" href="tel:${site.contact.phoneE164}" aria-label="Appeler le cabinet">${PHONE_ICO}</a>` : ""}
     <button class="burger" type="button" aria-expanded="false" aria-controls="menu" data-burger>
@@ -177,7 +177,7 @@ function header(pathname) {
     }</li>`).join("")}</ol>
   </nav>
   <div class="menu-actions">
-    <a class="btn btn-brass" href="${site.rdvUrl}"><span>Prendre RDV</span></a>
+    <a class="btn btn-brass" href="${site.rdvUrl}"${site.rdvAttrs}><span>Prendre RDV</span></a>
     ${has(site.contact.phoneE164) ? `<a class="btn btn-ghost" href="tel:${site.contact.phoneE164}">${PHONE_ICO}<span>Appeler le cabinet</span></a>` : ""}
   </div>
   <p class="menu-foot">${esc(site.lawyer.fullName)} · ${esc(site.lawyer.role)}</p>
@@ -218,7 +218,7 @@ function footer() {
 <script>document.querySelectorAll("img[data-moment-img]:not([src])").forEach(function(i){window.hmMoment&&hmMoment(i)})</script>
 <nav class="dock" aria-label="Actions rapides">
   ${has(site.contact.phoneE164) ? `<a href="tel:${site.contact.phoneE164}">Appeler</a>` : ""}
-  <a class="dock-main" href="${site.rdvUrl}">Prendre RDV</a>
+  <a class="dock-main" href="${site.rdvUrl}"${site.rdvAttrs}>Prendre RDV</a>
 </nav>`;
 }
 

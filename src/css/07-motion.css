@@ -51,9 +51,6 @@ html.js.motion:not(.seal-done) .splash {
 .splash.is-css .splash-laurel { transform-origin: 28% 72%; animation: splashLaurel 2s 1.1s cubic-bezier(0.45, 0, 0.55, 1) forwards; }
 @keyframes splashLaurel { 30% { transform: translate3d(12vw, -1vh, 0) rotate(-2deg); } 60% { transform: translate3d(48vw, 1vh, 0) rotate(2deg); } to { transform: translate3d(110vw, -1vh, 0) rotate(-2deg); } }
 @keyframes splashDoors { to { clip-path: polygon(0 0, 0 0, 0 100%, 100% 100%, 100% 0, 100% 0, 100% 100%, 0 100%); visibility: hidden; pointer-events: none; } }
-/* Le site attend légèrement en retrait derrière le rideau, puis grandit pendant l'ouverture */
-html.splash-run body > :not(.splash) { transition: transform 1.8s cubic-bezier(0.65, 0, 0.35, 1); transform-origin: 50% 50vh; }
-html.splash-run.splash-zoom body > :not(.splash) { transform: scale(0.88); }
 html.seal-skip .splash { display: none !important; }
 
 /* Changement de page : le contenu apparaît en fondu, discrètement */

@@ -238,6 +238,9 @@ html:not(.motion) .steps-line span { transform: none; }
 .review blockquote { margin: 0; font-family: var(--serif); font-size: 1.15rem; line-height: 1.45; }
 .review-by { margin: 1rem 0 0; font-size: 0.88rem; color: var(--muted); }
 .review-by b { color: var(--ink); }
+.review-empty { display: flex; align-items: center; gap: 1.4rem; flex-wrap: wrap; max-width: 860px; padding: 1.6rem 1.8rem; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; }
+.review-empty .review-ini { margin: 0; flex: none; font-size: 1.8rem; }
+.review-empty p { flex: 1 1 320px; margin: 0; color: var(--muted); }
 @media (max-width: 900px) { .review-grid { grid-template-columns: 1fr; } }
 
 /* ---------- 9. ACTUALITÉS ---------- */
@@ -366,3 +369,10 @@ html:not(.motion) .steps-line span { transform: none; }
 .contact-form .field textarea { min-height: 84px; height: auto; padding: 0.75rem 0.95rem; line-height: 1.5; border-radius: 8px; background: var(--ivory); }
 .contact-form .field textarea::placeholder { color: var(--muted); opacity: 0.8; }
 .contact-form .field textarea:focus { background: var(--paper); }
+
+/* Créneau souhaité + ajout à l'agenda */
+.form-row-msg { display: grid; grid-template-columns: 2fr 1fr 0.8fr; gap: 0.9rem; align-items: start; }
+.contact .form-row-msg input, .contact .form-row-msg select { height: 46px; }
+@media (max-width: 760px) { .form-row-msg { grid-template-columns: 1fr 1fr; } .form-row-msg > :first-child { grid-column: 1 / -1; } }
+.cal-add { display: flex; flex-wrap: wrap; gap: 0.7rem; justify-content: center; margin: 1rem 0 0.4rem; }
+.cal-note { font-size: 0.85rem; color: var(--muted); }

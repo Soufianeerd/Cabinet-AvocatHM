@@ -125,7 +125,8 @@ for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
   ok(!text.includes("06 98 32 12 93") && !html.includes("06 98 32 12 93"), "Le numéro n'est jamais écrit : seuls les boutons « Appeler » y donnent accès");
   ok(!/class="foot-cta"/.test(html), "Pied de page : plus de bandeau « Une question, un projet… » (le formulaire suffit)");
   ok(/class="header-cta" href="\/#contact">Prendre RDV/.test(html), "Bouton « Prendre RDV » dans l'en-tête");
-  ok(!/id="temoignages"/.test(html) && !/href="\/#temoignages"/.test(html), "Témoignages masqués tant qu'il n'y a pas d'avis réels (aucun faux témoignage)");
+  ok(/id="temoignages"/.test(html) && /href="\/#temoignages"/.test(html) && !/class="review"/.test(html) && /Donner mon avis sur Google/.test(html), "Témoignages : section + onglet, aucun faux avis, bouton vers la fiche Google");
+  ok(/name="date_souhaitee"/.test(html) && /data-cal-ics/.test(html) && /data-cal-google/.test(html), "Formulaire : créneau souhaité + ajout à l'agenda (Google, .ics)");
   ok(/Stage \/ Alternance en cabinet d(&#39;|')avocat/.test(html) && /Cabinet Méniri/.test(html), "Parcours : « Stage / Alternance en cabinet d'avocat — Cabinet Méniri »");
   ok(!/Cabinet HM/.test(html) && /Cabinet <b>MANSOURI<\/b> Avocat/.test(html), "Nom : Cabinet MANSOURI Avocat partout");
 }
@@ -161,7 +162,7 @@ for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
 }
 
 // ── 2 quater. En-tête : jamais sur deux lignes, quelle que soit la largeur ──
-for (const w of [1920, 1440, 1366, 1280, 1261, 1260, 1024, 768, 390, 360]) {
+for (const w of [1920, 1440, 1366, 1361, 1360, 1280, 1024, 768, 390, 360]) {
   const ctx = await browser.newContext({ viewport: { width: w, height: 800 } });
   const page = await ctx.newPage();
   await page.goto(BASE + "/", { waitUntil: "load" });

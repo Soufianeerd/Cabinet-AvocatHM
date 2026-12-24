@@ -50,7 +50,11 @@ export function contactForm() {
     ${field("email", "E-mail", `<input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" required>`)}
     ${field("telephone", "Téléphone", `<input id="f-telephone" name="telephone" type="tel" inputmode="tel" autocomplete="tel" required>`)}
   </div>
-  ${field("message", "Message", `<textarea id="f-message" name="message" rows="3" maxlength="5000" placeholder="Quelques mots sur votre situation, si vous le souhaitez."></textarea>`, { req: false })}
+  <div class="form-row form-row-msg">
+    ${field("message", "Message", `<textarea id="f-message" name="message" rows="3" maxlength="5000" placeholder="Quelques mots sur votre situation, si vous le souhaitez."></textarea>`, { req: false })}
+    ${field("date_souhaitee", "Rendez-vous souhaité le", `<input id="f-date_souhaitee" name="date_souhaitee" type="date" data-date-min>`, { req: false })}
+    ${field("heure_souhaitee", "Vers", `<select id="f-heure_souhaitee" name="heure_souhaitee"><option value="">Indifférent</option><option value="09:00">09 h 00</option><option value="09:30">09 h 30</option><option value="10:00">10 h 00</option><option value="10:30">10 h 30</option><option value="11:00">11 h 00</option><option value="11:30">11 h 30</option><option value="12:00">12 h 00</option><option value="12:30">12 h 30</option><option value="13:00">13 h 00</option><option value="13:30">13 h 30</option><option value="14:00">14 h 00</option><option value="14:30">14 h 30</option><option value="15:00">15 h 00</option><option value="15:30">15 h 30</option><option value="16:00">16 h 00</option><option value="16:30">16 h 30</option><option value="17:00">17 h 00</option><option value="17:30">17 h 30</option><option value="18:00">18 h 00</option></select>`, { req: false })}
+  </div>
   <div class="sr-only" aria-live="polite" data-live></div>
   <p class="form-status" role="status" data-status></p>
   <div class="form-end">
@@ -70,6 +74,10 @@ export function contactForm() {
   <svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg>
   <h3>Votre demande a bien été envoyée</h3>
   <p>Merci. Me Mansouri a bien reçu votre demande et vous rappellera directement.</p>
+  <div data-cal hidden>
+    <div class="cal-add"><a class="btn btn-brass" data-cal-google target="_blank" rel="noopener">Ajouter à Google Agenda<span class="sr-only"> (nouvel onglet)</span></a><a class="btn btn-dark" data-cal-ics>Apple, Outlook (.ics)</a></div>
+    <p class="cal-note">Créneau noté comme « à confirmer » : le cabinet vous confirmera l'horaire.</p>
+  </div>
   <button type="button" class="link-arrow" data-again>Envoyer une autre demande</button>
 </div>`;
 }

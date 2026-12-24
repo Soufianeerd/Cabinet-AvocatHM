@@ -45,10 +45,9 @@
   if (location.pathname === "/") addEventListener("pageshow", (e) => { if (e.persisted && root.classList.contains("motion")) location.reload(); });
   if (seal && getComputedStyle(seal).display !== "none") {
     let gl = null, finished = false;
-    const finish = () => { if (finished) return; finished = true; root.classList.remove("splash-zoom", "splash-run"); root.classList.add("seal-skip"); seal.remove(); removeEventListener("keydown", skip); };
+    const finish = () => { if (finished) return; finished = true; root.classList.add("seal-skip"); seal.remove(); removeEventListener("keydown", skip); };
     const skip = () => { gl ? gl.skip() : finish(); };
-    const fallback = () => { if (gl || finished) return; seal.classList.add("is-css"); setTimeout(() => root.classList.remove("splash-zoom"), 1900); setTimeout(finish, 4300); };
-    root.classList.add("splash-run", "splash-zoom");   // le site attend en retrait derrière le rideau
+    const fallback = () => { if (gl || finished) return; seal.classList.add("is-css"); setTimeout(finish, 4300); };
     seal.addEventListener("click", skip);
     addEventListener("keydown", skip, { once: true });
     const timer = setTimeout(fallback, 1600);   // la 3D a 1,6 s pour être prête, sinon version CSS
@@ -509,6 +508,7 @@
           body: new URLSearchParams(new FormData(form)).toString(),
         });
         if (!res.ok) throw new Error(String(res.status));
+        prepareCalendar(new FormData(form));
         status.textContent = "";
         form.hidden = true;
         done.hidden = false;
@@ -522,6 +522,28 @@
         label.textContent = "Envoyer ma demande";
       }
     });
+    // Date minimale du créneau : aujourd'hui
+    const dmin = $("[data-date-min]", form);
+    if (dmin) dmin.min = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+    /* Ajout à l'agenda du visiteur (Google Agenda + fichier .ics pour Apple / Outlook), si un jour a été choisi */
+    function prepareCalendar(fd) {
+      const box = $("[data-cal]", done); if (!box) return;
+      const day = fd.get("date_souhaitee"); box.hidden = !day; if (!day) return;
+      const t = fd.get("heure_souhaitee") || "09:00";
+      const [y, mo, d] = day.split("-").map(Number), [h, mi] = t.split(":").map(Number);
+      const start = new Date(y, mo - 1, d, h, mi), end = new Date(start.getTime() + 36e5);
+      const z = (x) => x.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+      const title = "Rendez-vous (à confirmer) — Cabinet MANSOURI Avocat";
+      const where = "55 rue Édouard Herriot, 69002 Lyon";
+      const details = "Demande envoyée depuis avocat-mansouri.com. Horaire à confirmer par le cabinet.";
+      $("[data-cal-google]", box).href = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(title) + "&dates=" + z(start) + "/" + z(end) + "&location=" + encodeURIComponent(where) + "&details=" + encodeURIComponent(details);
+      const esc = (v) => v.replace(/[,;\\]/g, (c) => "\\" + c);
+      const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Cabinet MANSOURI Avocat//FR", "BEGIN:VEVENT", "UID:" + Date.now() + "@avocat-mansouri.com", "DTSTAMP:" + z(new Date()), "DTSTART:" + z(start), "DTEND:" + z(end), "SUMMARY:" + esc(title), "LOCATION:" + esc(where), "DESCRIPTION:" + esc(details), "STATUS:TENTATIVE", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+      const a = $("[data-cal-ics]", box);
+      if (a.dataset.url) URL.revokeObjectURL(a.dataset.url);
+      a.href = a.dataset.url = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+      a.download = "rendez-vous-cabinet-mansouri.ics";
+    }
     $("[data-again]", done)?.addEventListener("click", () => {
       done.hidden = true; form.hidden = false; touched.clear();
       Object.keys(rules).forEach((n) => { target(n).removeAttribute("aria-invalid"); $(`#${n}-err`, form).hidden = true; });
