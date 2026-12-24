@@ -482,6 +482,25 @@
       el.addEventListener(el.type === "checkbox" ? "change" : "input", () => { if (touched.has(name)) check(name); });
     });
 
+    /* Étapes : une question à la fois ; on ne passe à l'étape suivante que si l'étape en cours est valide */
+    const steps = $$("[data-step]", form);
+    const prog = $$("[data-progress] li", form);
+    const stepOf = (n) => Number(first(n).closest("[data-step]").dataset.step);
+    let cur = 1;
+    const show = (n, focus = true) => {
+      cur = n;
+      steps.forEach((st) => (st.hidden = Number(st.dataset.step) !== n));
+      prog.forEach((li, i) => { li.classList.toggle("is-current", i + 1 === n); li.classList.toggle("is-done", i + 1 < n); if (i + 1 === n) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current"); });
+      if (focus) { const f = $("input:not([type=hidden]), textarea", steps[n - 1]); f?.focus({ preventScroll: true }); live.textContent = `Étape ${n} sur 3`; }
+    };
+    if (steps.length) { form.classList.add("is-steps"); show(1, false); }
+    $$("[data-next]", form).forEach((b) => b.addEventListener("click", () => {
+      const bad = Object.keys(rules).filter((n) => stepOf(n) === cur).map((n) => (touched.add(n), [n, check(n, true)])).filter(([, m]) => m);
+      if (bad.length) { first(bad[0][0]).focus(); return; }
+      summary.hidden = true; show(cur + 1);
+    }));
+    $$("[data-prev]", form).forEach((b) => b.addEventListener("click", () => show(cur - 1)));
+
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (submit.getAttribute("aria-disabled") === "true") return;
@@ -491,6 +510,7 @@
         summary.innerHTML = `<h4>${errors.length === 1 ? "1 champ est à corriger" : `${errors.length} champs sont à corriger`}</h4><ul>${errors
           .map(([n, m]) => `<li><a href="#${first(n).id}">${LABELS[n]} : ${m}</a></li>`)
           .join("")}</ul>`;
+        if (steps.length) show(stepOf(errors[0][0]), false);
         summary.hidden = false;
         summary.focus();
         $$("a", summary).forEach((a) => a.addEventListener("click", (ev) => { ev.preventDefault(); ev.stopPropagation(); $(a.getAttribute("href")).focus(); }));
@@ -529,7 +549,7 @@
     function prepareCalendar(fd) {
       const box = $("[data-cal]", done); if (!box) return;
       const day = fd.get("date_souhaitee"); box.hidden = !day; if (!day) return;
-      const t = fd.get("heure_souhaitee") || "09:00";
+      const t = { Matin: "09:00", Midi: "12:00", "Après-midi": "14:00", "Fin de journée": "17:00" }[String(fd.get("creneau") || "Matin").split(" (")[0]] || "09:00";
       const [y, mo, d] = day.split("-").map(Number), [h, mi] = t.split(":").map(Number);
       const start = new Date(y, mo - 1, d, h, mi), end = new Date(start.getTime() + 36e5);
       const z = (x) => x.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
@@ -545,7 +565,7 @@
       a.download = "rendez-vous-cabinet-mansouri.ics";
     }
     $("[data-again]", done)?.addEventListener("click", () => {
-      done.hidden = true; form.hidden = false; touched.clear();
+      done.hidden = true; form.hidden = false; touched.clear(); if (steps.length) show(1, false);
       Object.keys(rules).forEach((n) => { target(n).removeAttribute("aria-invalid"); $(`#${n}-err`, form).hidden = true; });
       first("objet").focus();
     });

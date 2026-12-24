@@ -33,42 +33,64 @@ const chips = (id, legend, options, { req = true } = {}) => `
     <p class="err" id="${id}-err" hidden></p>
   </fieldset>`;
 
+export const CRENEAUX = ["Matin (9 h – 12 h)", "Midi (12 h – 14 h)", "Après-midi (14 h – 17 h)", "Fin de journée (17 h – 19 h)"];
+
+/** Formulaire en 3 courtes étapes (une colonne, une question à la fois, progression visible).
+ *  Sans JavaScript, les 3 étapes s'affichent l'une sous l'autre et le formulaire reste utilisable. */
 export function contactForm() {
+  const nav = (n, last = false) => `
+    <div class="step-nav">
+      ${n > 1 ? `<button type="button" class="btn-back" data-prev>← Précédent</button>` : "<span></span>"}
+      ${last
+        ? `<button class="btn btn-brass btn-submit" type="submit" data-magnetic><span data-submit-label>Envoyer ma demande</span><svg class="ico-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>`
+        : `<button type="button" class="btn btn-dark btn-next" data-next><span>Continuer</span><svg class="ico-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>`}
+    </div>`;
   return `
 <form name="contact" method="POST" action="/merci/" data-netlify="true" netlify-honeypot="bot-field" class="form" novalidate data-form>
   <input type="hidden" name="form-name" value="contact">
   <p class="hidden-field" aria-hidden="true"><label>Ne pas remplir : <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
   <div class="form-head">
-    <h3>Votre demande en quelques clics</h3>
-    <p>Les champs marqués d'un astérisque (<span aria-hidden="true">*</span><span class="sr-only">astérisque</span>) sont obligatoires.</p>
+    <h3>Votre demande en 3 étapes</h3>
+    <ol class="form-progress" data-progress>
+      <li class="is-current" aria-current="step"><span>1</span> Votre besoin</li>
+      <li><span>2</span> Vos coordonnées</li>
+      <li><span>3</span> Votre rendez-vous</li>
+    </ol>
   </div>
   <div class="form-summary" tabindex="-1" role="alert" hidden data-summary></div>
-  ${chips("objet", "Objet de votre demande", OBJETS)}
-  ${chips("domaine", "Domaine concerné", DOMAINES, { req: false })}
-  <div class="form-row form-row-3">
+  <p class="sr-only" aria-live="polite" data-live></p>
+
+  <fieldset class="form-step" data-step="1">
+    <legend class="sr-only">Étape 1 sur 3 : votre besoin</legend>
+    ${chips("objet", "Objet de votre demande", OBJETS)}
+    ${chips("domaine", "Domaine concerné", DOMAINES, { req: false })}
+    ${nav(1)}
+  </fieldset>
+
+  <fieldset class="form-step" data-step="2">
+    <legend class="sr-only">Étape 2 sur 3 : vos coordonnées</legend>
     ${field("nom", "Nom et prénom", `<input id="f-nom" name="nom" autocomplete="name" required maxlength="120">`)}
     ${field("email", "E-mail", `<input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" required>`)}
-    ${field("telephone", "Téléphone", `<input id="f-telephone" name="telephone" type="tel" inputmode="tel" autocomplete="tel" required>`)}
-  </div>
-  <div class="form-row form-row-msg">
-    ${field("message", "Message", `<textarea id="f-message" name="message" rows="3" maxlength="5000" placeholder="Quelques mots sur votre situation, si vous le souhaitez."></textarea>`, { req: false })}
-    ${field("date_souhaitee", "Rendez-vous souhaité le", `<input id="f-date_souhaitee" name="date_souhaitee" type="date" data-date-min>`, { req: false })}
-    ${field("heure_souhaitee", "Vers", `<select id="f-heure_souhaitee" name="heure_souhaitee"><option value="">Indifférent</option><option value="09:00">09 h 00</option><option value="09:30">09 h 30</option><option value="10:00">10 h 00</option><option value="10:30">10 h 30</option><option value="11:00">11 h 00</option><option value="11:30">11 h 30</option><option value="12:00">12 h 00</option><option value="12:30">12 h 30</option><option value="13:00">13 h 00</option><option value="13:30">13 h 30</option><option value="14:00">14 h 00</option><option value="14:30">14 h 30</option><option value="15:00">15 h 00</option><option value="15:30">15 h 30</option><option value="16:00">16 h 00</option><option value="16:30">16 h 30</option><option value="17:00">17 h 00</option><option value="17:30">17 h 30</option><option value="18:00">18 h 00</option></select>`, { req: false })}
-  </div>
-  <div class="sr-only" aria-live="polite" data-live></div>
-  <p class="form-status" role="status" data-status></p>
-  <div class="form-end">
-  <div class="field field-check" data-field="consentement">
-    <div class="check">
-      <input id="f-consentement" name="consentement" type="checkbox" value="oui" required>
-      <label for="f-consentement">J'accepte que ces informations soient utilisées par le Cabinet MANSOURI Avocat pour répondre à ma demande, comme décrit dans la <a href="/confidentialite/">politique de confidentialité</a>. <span aria-hidden="true">*</span></label>
+    ${field("telephone", "Téléphone", `<input id="f-telephone" name="telephone" type="tel" inputmode="tel" autocomplete="tel" required>`, { hint: "Me Mansouri vous rappelle personnellement à ce numéro." })}
+    ${nav(2)}
+  </fieldset>
+
+  <fieldset class="form-step" data-step="3">
+    <legend class="sr-only">Étape 3 sur 3 : votre rendez-vous</legend>
+    ${field("date_souhaitee", "Jour souhaité", `<input id="f-date_souhaitee" name="date_souhaitee" type="date" data-date-min>`, { req: false })}
+    ${chips("creneau", "Moment de la journée", CRENEAUX, { req: false })}
+    ${field("message", "Votre situation en quelques mots", `<textarea id="f-message" name="message" rows="3" maxlength="5000"></textarea>`, { req: false })}
+    <div class="field field-check" data-field="consentement">
+      <div class="check">
+        <input id="f-consentement" name="consentement" type="checkbox" value="oui" required>
+        <label for="f-consentement">J'accepte que ces informations soient utilisées par le Cabinet MANSOURI Avocat pour répondre à ma demande, comme décrit dans la <a href="/confidentialite/">politique de confidentialité</a>. <span aria-hidden="true">*</span></label>
+      </div>
+      <p class="err" id="consentement-err" hidden></p>
     </div>
-    <p class="err" id="consentement-err" hidden></p>
-  </div>
-  <div class="form-foot">
-    <button class="btn btn-brass btn-submit" type="submit" data-magnetic><span data-submit-label>Envoyer ma demande</span><svg class="ico-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
-  </div>
-  </div>
+    <p class="form-status" role="status" data-status></p>
+    ${nav(3, true)}
+    <p class="form-reassure">Le cabinet vous recontacte pour confirmer le rendez-vous. Vos informations restent confidentielles.</p>
+  </fieldset>
 </form>
 <div class="form-done" tabindex="-1" hidden data-done>
   <svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l7 7 15-16"/></svg>

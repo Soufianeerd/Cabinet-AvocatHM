@@ -365,14 +365,31 @@ html:not(.motion) .steps-line span { transform: none; }
 
 /* Formulaire : les trois champs ont exactement la même taille ; message plus soigné */
 .contact-form .form-row-3 { align-items: end; }
-.contact-form .field input { height: 46px; min-height: 46px; }
+.contact-form .field input:not([type=checkbox]):not([type=radio]) { height: 46px; min-height: 46px; }
 .contact-form .field textarea { min-height: 84px; height: auto; padding: 0.75rem 0.95rem; line-height: 1.5; border-radius: 8px; background: var(--ivory); }
 .contact-form .field textarea::placeholder { color: var(--muted); opacity: 0.8; }
 .contact-form .field textarea:focus { background: var(--paper); }
 
 /* Créneau souhaité + ajout à l'agenda */
-.form-row-msg { display: grid; grid-template-columns: 2fr 1fr 0.8fr; gap: 0.9rem; align-items: start; }
-.contact .form-row-msg input, .contact .form-row-msg select { height: 46px; }
-@media (max-width: 760px) { .form-row-msg { grid-template-columns: 1fr 1fr; } .form-row-msg > :first-child { grid-column: 1 / -1; } }
+/* Formulaire en étapes : une colonne, une question à la fois */
+.form-step { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: 1.1rem; }
+.form-step[hidden] { display: none; }
+.form:not(.is-steps) .form-step + .form-step { margin-top: 1.6rem; padding-top: 1.6rem; border-top: 1px solid var(--line); }
+.form:not(.is-steps) .step-nav { display: none; }
+.form:not(.is-steps) .form-step:last-of-type .step-nav { display: flex; }
+.form:not(.is-steps) .form-step:last-of-type .btn-back { visibility: hidden; }
+.form-progress { list-style: none; display: flex; gap: 0.4rem; margin: 0.9rem 0 0; padding: 0; counter-reset: s; }
+.form-progress li { flex: 1; display: flex; align-items: center; gap: 0.5rem; padding-top: 0.6rem; border-top: 3px solid var(--line); font-size: 0.86rem; color: var(--muted); }
+.form-progress li span { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--line); color: var(--ink); font-size: 0.75rem; font-weight: 600; flex: none; }
+.form-progress li.is-current { border-color: var(--brass); color: var(--ink); font-weight: 600; }
+.form-progress li.is-current span, .form-progress li.is-done span { background: var(--brass); }
+.form-progress li.is-done { border-color: rgb(var(--ink-rgb) / 0.55); }
+.step-nav { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 0.4rem; }
+.btn-back { background: none; border: 0; padding: 0.6rem 0; font: inherit; color: var(--muted); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.btn-back:hover { color: var(--ink); }
+.form-step .field input:not([type=checkbox]):not([type=radio]), .form-step .field select { height: 48px; width: 100%; }
+.form-step .field textarea { min-height: 96px; height: auto; }
+.form-reassure { margin: 0; font-size: 0.85rem; color: var(--muted); text-align: right; }
+@media (max-width: 640px) { .form-progress li { font-size: 0; gap: 0; } .form-progress li span { font-size: 0.75rem; } .step-nav .btn { flex: 1; justify-content: center; } .form-reassure { text-align: left; } }
 .cal-add { display: flex; flex-wrap: wrap; gap: 0.7rem; justify-content: center; margin: 1rem 0 0.4rem; }
 .cal-note { font-size: 0.85rem; color: var(--muted); }

@@ -9,14 +9,14 @@
  *  ce qui garantit qu'ils se superposent au pixel près) :
  *    hm.webp          → monogramme HM doré
  *    typographie.webp → MANSOURI Hager · balance · AVOCATE
- *    laurier.webp     → branche de laurier seule (jamais déformée)
+ *    laurier.webp     → branche de laurier seule (ruban ondulant, sans froissement)
  *    voile.webp       → velours vert émeraude (plan 64 × 64 segments, plein écran)
  *  Pour changer de logo : remplacer ces fichiers en gardant le même cadrage.
  *
  *  Chorégraphie (une seule timeline GSAP, ≈ 4,2 s) — d'après la vidéo de référence :
  *    0,0 → 1,1 s  logo complet sur le velours qui respire ; la caméra avance doucement
  *    1,1 → 3,1 s  LE LAURIER SE DÉTACHE DU MONOGRAMME ET FILE VERS LA DROITE COMME UN SERPENT :
- *                 la branche reste intacte et glisse d'un bloc sur une trajectoire ondulée
+ *                 la branche ondule comme un ruban (vague qui la parcourt) en filant vers la droite
  *    2,5 → 4,2 s  OUVERTURE EN DEUX BATTANTS : le velours et le logo se fendent au centre,
  *                 les battants glissent vers les côtés (ombre sur la tranche) et dévoilent le site
  *  Aucune paillette, aucun éclat, aucune lueur.
@@ -72,12 +72,21 @@ const DOOR_FRAG = /* glsl */ `
     gl_FragColor = vec4(col * a, a);     // alpha prémultiplié
   }`;
 
-/* ---------- Laurier : la branche reste intacte (aucune déformation des feuilles) ----------
-   Elle se déplace d'un seul bloc le long d'une trajectoire ondulée vers la droite ; son inclinaison suit
-   la tangente de la vague, comme un serpent qui ondule. Le déplacement est calculé dans render(). */
+/* ---------- Laurier : un ruban qui ondule en partant vers la droite ----------
+   Une vague douce parcourt la branche de gauche à droite (hauteur + profondeur). Le déplacement ne dépend
+   que de l'abscisse et reste de faible pente : les feuilles se courbent avec la tige sans jamais se froisser.
+   En plus, la branche entière glisse vers la droite sur une trajectoire ondulée (calculée dans render()). */
 const LAUREL_VERT = /* glsl */ `
+  uniform float uAmp; uniform float uPhase;
   varying vec2 vUv;
-  void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+  void main() {
+    vUv = uv;
+    vec3 p = position;
+    float a = p.x * 11.0 - uPhase;          // longueur d'onde ≈ 0,57 largeur de logo
+    p.y += sin(a) * uAmp;
+    p.z += cos(a) * uAmp * 0.9;             // le ruban ondule aussi en profondeur
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+  }`;
 const LAUREL_FRAG = /* glsl */ `
   uniform sampler2D uMap; varying vec2 vUv;
   void main() { vec4 t = texture2D(uMap, vUv); if (t.a < 0.004) discard; gl_FragColor = vec4(t.rgb * t.a, t.a); }`;
@@ -151,9 +160,9 @@ export function playSplash(host, { onDone } = {}) {
         const m = new Mesh(gLogo, doorMat(tex, side, 0)); m.userData.z = z; m.renderOrder = order; scene.add(m); logos.push(m);
       }
     }
-    laurel = new Mesh(track(new PlaneGeometry(1, ASPECT)), track(new ShaderMaterial({
+    laurel = new Mesh(track(new PlaneGeometry(1, ASPECT, 200, 1)), track(new ShaderMaterial({
       vertexShader: LAUREL_VERT, fragmentShader: LAUREL_FRAG, transparent: true, premultipliedAlpha: true, depthWrite: false, depthTest: false,
-      uniforms: { uMap: { value: tLaurel } },
+      uniforms: { uMap: { value: tLaurel }, uAmp: { value: 0 }, uPhase: { value: 0 } },
     })));
     laurel.userData.z = 80; laurel.renderOrder = 3; scene.add(laurel);
     layout();
@@ -171,6 +180,10 @@ export function playSplash(host, { onDone } = {}) {
       laurel.position.x = d * k;
       laurel.position.y = wave(d) * k;
       laurel.rotation.z = Math.atan((wave(d + 0.01) - wave(d - 0.01)) / 0.02) * 0.35;
+      // Vague du ruban : elle s'installe dès que la branche se détache et court de gauche à droite
+      const u = laurel.material.uniforms;
+      u.uAmp.value = Math.min(1, d / 0.25) * 0.022;
+      u.uPhase.value = d * 14 + time.t * 0.5;
     }
     renderer.render(scene, camera);
   };
