@@ -107,16 +107,23 @@ ${heroImage ? `<link rel="preload" as="image" type="image/webp" href="/img/${her
 /* Active les animations seulement si JavaScript est là et si l'utilisateur ne demande pas moins de mouvement */
 document.documentElement.classList.add("js");
 if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("motion");
-/* Écran d'ouverture (logo + laurier) : une seule fois par visite, jamais si l'utilisateur demande moins de mouvement */
-/* Écran d'ouverture : à CHAQUE affichage de l'accueil (arrivée, rechargement, retour) ; jamais si « mouvement réduit ».
-   (Pour les tests automatisés : sessionStorage « hm-seal » = "skip" le désactive.) */
-try { if (!document.querySelector || !document.documentElement.classList.contains("motion") || sessionStorage.getItem("hm-seal") === "skip") document.documentElement.classList.add("seal-done"); } catch (e) { document.documentElement.classList.add("seal-done"); }
+/* Ouverture (≈ 1 s) : une seule fois par onglet, et seulement si la PREMIÈRE page vue est l'accueil.
+   La clé est posée dès la première page, même interne : ensuite, plus jamais d'ouverture (accueil, logo,
+   rechargement, historique). Stockage indisponible ou « mouvement réduit » : pas d'ouverture.
+   Décidé ici, avant l'affichage : aucun flash. Sans JavaScript, l'ouverture n'existe pas. */
+(function () { var d = document.documentElement, k = "mh_intro_seen_v1";
+  try { var s = sessionStorage, seen = s.getItem(k); s.setItem(k, "1");
+    if (!seen && s.getItem(k) === "1" && location.pathname === "/" && d.classList.contains("motion")) {
+      d.classList.add("intro-on");
+      ["voile", "typographie", "hm", "laurier", "tige", "feuilles"].forEach(function (n) { var l = document.createElement("link"); l.rel = "preload"; l.as = "image"; l.href = "/splash/" + n + ".webp"; document.head.appendChild(l); });
+    } } catch (e) {}
+  if (!d.classList.contains("intro-on")) d.classList.add("page-in"); })();
 ${MOMENT_BOOT}
 </script>
 <script defer src="/js/vendor/gsap.min.js"></script>
 <script defer src="/js/vendor/ScrollTrigger.min.js"></script>
 <script defer src="/js/vendor/lenis.min.js"></script>
-<script defer src="/js/main.js"></script>
+${pathname === "/" ? '<script defer src="/js/intro.js"></script>\n' : ""}<script defer src="/js/main.js"></script>
 ${jsonld.map((d) => `<script type="application/ld+json">${JSON.stringify(d).replace(/</g, "\\u003c")}</script>`).join("\n")}
 </head>`;
 }
@@ -228,12 +235,11 @@ export function page({ title, description, pathname, body, jsonld = [], noindex 
 <html lang="fr" data-theme="${site.theme}">
 ${head({ title, description, pathname, jsonld, noindex, ogType, heroImage })}
 <body class="${bodyClass}">
-${pathname === "/" ? `<div class="splash" aria-hidden="true" data-seal>
-  <div class="splash-stage">
-    <img class="splash-typo" src="/splash/typographie.webp" width="1600" height="908" alt="" fetchpriority="high">
-    <img class="splash-hm" src="/splash/hm.webp" width="1600" height="908" alt="" fetchpriority="high">
-    <img class="splash-laurel" src="/splash/laurier.webp" width="1600" height="908" alt="" fetchpriority="high">
-  </div>
+${pathname === "/" ? `<div class="intro" aria-hidden="true" data-intro>
+  <div class="intro-panel intro-l" data-panel><div class="intro-scene"><div class="intro-logo"><img src="/splash/typographie.webp" width="1600" height="908" alt=""><img src="/splash/hm.webp" width="1600" height="908" alt=""></div></div></div>
+  <div class="intro-panel intro-r" data-panel><div class="intro-scene"><div class="intro-logo"><img src="/splash/typographie.webp" width="1600" height="908" alt=""><img src="/splash/hm.webp" width="1600" height="908" alt=""></div></div></div>
+  <div class="intro-logo intro-still"><img src="/splash/laurier.webp" width="1600" height="908" alt=""></div>
+  <canvas class="intro-canvas"></canvas>
 </div>` : ""}
 ${header(pathname)}
 <main id="contenu" tabindex="-1">

@@ -36,29 +36,7 @@
   /* ---------- 0. RÉGLAGES COMMUNS ---------- */
   const root = document.documentElement;
 
-  /* ---------- 0. ÉCRAN D'OUVERTURE 3D (js/splash.js : Three.js + shaders + GSAP) ----------
-     Le logo statique s'affiche tout de suite ; dès que la scène WebGL est prête, elle prend le relais.
-     Sans WebGL (ou si le chargement traîne), une version CSS de secours joue la même chorégraphie.
-     Un clic ou une touche passe l'animation. */
-  const seal = document.querySelector("[data-seal]");
-  // Retour sur l'accueil avec le bouton « Précédent » : on recharge pour rejouer l'ouverture
-  if (location.pathname === "/") addEventListener("pageshow", (e) => { if (e.persisted && root.classList.contains("motion")) location.reload(); });
-  if (seal && getComputedStyle(seal).display !== "none") {
-    let gl = null, finished = false;
-    const finish = () => { if (finished) return; finished = true; root.classList.add("seal-skip"); seal.remove(); removeEventListener("keydown", skip); };
-    const skip = () => { gl ? gl.skip() : finish(); };
-    const fallback = () => { if (gl || finished) return; seal.classList.add("is-css"); setTimeout(finish, 4300); };
-    seal.addEventListener("click", skip);
-    addEventListener("keydown", skip, { once: true });
-    const timer = setTimeout(fallback, 1600);   // la 3D a 1,6 s pour être prête, sinon version CSS
-    import("/js/splash.js")
-      .then(({ playSplash }) => {
-        if (finished || seal.classList.contains("is-css")) return;
-        const s = playSplash(seal, { onDone: finish });
-        return s.ready.then(() => { clearTimeout(timer); gl = s; });
-      })
-      .catch(() => { clearTimeout(timer); fallback(); });
-  } else if (seal) seal.remove();
+  /* (L'ouverture de l'accueil est gérée à part, dans js/intro.js.) */
 
   const MOTION = root.classList.contains("motion");
   const FINE = matchMedia("(hover: hover) and (pointer: fine)").matches;

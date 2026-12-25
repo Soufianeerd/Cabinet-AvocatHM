@@ -88,12 +88,8 @@ copyDir("src/js", "js");
 write("js/vendor/gsap.min.js", fs.readFileSync("node_modules/gsap/dist/gsap.min.js"));
 write("js/vendor/ScrollTrigger.min.js", fs.readFileSync("node_modules/gsap/dist/ScrollTrigger.min.js"));
 write("js/vendor/lenis.min.js", fs.readFileSync("node_modules/lenis/dist/lenis.min.js"));
-// Écran d'ouverture 3D : Three.js réduit au strict nécessaire (tree-shaking) et minifié dans un seul fichier
-{
-  const { buildSync } = await import("esbuild");
-  const out = buildSync({ entryPoints: ["src/js/splash.js"], bundle: true, minify: true, format: "esm", target: "es2019", write: false, legalComments: "none" });
-  write("js/splash.js", out.outputFiles[0].text);
-}
+// Ouverture : les données du laurier (attaches, angles, ligne centrale) sont injectées dans js/intro.js
+write("js/intro.js", fs.readFileSync("src/js/intro.js", "utf8").replace("/*__LAURIER__*/ null", fs.readFileSync("static/splash/laurier.json", "utf8")));
 copyDir("src/img", "img");
 copyDir("static", ".");
 copyDir("admin", "admin");

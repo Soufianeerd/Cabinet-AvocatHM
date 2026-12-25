@@ -30,29 +30,24 @@
 }
 
 /* ==========================================================================
-   ÉCRAN D'OUVERTURE — moteur 3D dans js/splash.js (Three.js + GLSL + GSAP).
-   Ici : l'état initial (logo statique sur le velours, affiché dès la première image)
-   et la version CSS de secours (.is-css) si WebGL n'est pas disponible.
+   OUVERTURE (js/intro.js) — affichée seulement si le <head> a posé html.intro-on.
+   Décorative : aria-hidden, ne capte ni clic ni défilement ni focus.
    ========================================================================== */
-.splash { display: none; }
-html.js.motion:not(.seal-done) .splash {
-  display: grid; place-items: center; position: fixed; inset: 0; z-index: 9999; overflow: hidden; cursor: pointer;
-  background: #062115 url("/splash/voile.webp") center / cover no-repeat;
-}
-.splash-stage { position: relative; width: min(78vw, 680px); aspect-ratio: 1600 / 908; }
-.splash-stage img { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; }
-.splash-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-/* La scène WebGL a pris le relais : on masque la version HTML (fond et images) */
-.splash.is-gl { background: transparent !important; }
-.splash.is-gl .splash-stage { visibility: hidden; }
-.splash.is-open { pointer-events: none; }
-/* Version de secours sans WebGL : même chorégraphie, en CSS */
-.splash.is-css { animation: splashDoors 2s 1.8s cubic-bezier(0.65, 0, 0.35, 1) forwards; clip-path: polygon(0 0, 50% 0, 50% 100%, 50% 100%, 50% 0, 100% 0, 100% 100%, 0 100%); }
-.splash.is-css .splash-laurel { transform-origin: 28% 72%; animation: splashLaurel 2s 1.1s cubic-bezier(0.45, 0, 0.55, 1) forwards; }
-@keyframes splashLaurel { 30% { transform: translate3d(12vw, -1vh, 0) rotate(-2deg); } 60% { transform: translate3d(48vw, 1vh, 0) rotate(2deg); } to { transform: translate3d(110vw, -1vh, 0) rotate(-2deg); } }
-@keyframes splashDoors { to { clip-path: polygon(0 0, 0 0, 0 100%, 100% 100%, 100% 0, 100% 0, 100% 100%, 0 100%); visibility: hidden; pointer-events: none; } }
-html.seal-skip .splash { display: none !important; }
+.intro { display: none; }
+html.intro-on .intro { display: block; position: fixed; inset: 0; z-index: 9999; overflow: hidden; pointer-events: none; }
+.intro-panel { position: absolute; inset: 0; will-change: transform; }
+.intro-l { clip-path: inset(0 50% 0 0); }
+.intro-r { clip-path: inset(0 0 0 50%); }
+.intro-scene { position: absolute; inset: 0; background: #0b2a1d url("/splash/voile.webp") center / cover no-repeat; }
+/* ombre douce sur la tranche de chaque panneau, visible dès qu'ils s'écartent */
+.intro-panel::after { content: ""; position: absolute; top: 0; bottom: 0; width: 70px; opacity: var(--edge, 0); }
+.intro-l::after { left: calc(50% - 70px); background: linear-gradient(90deg, transparent, rgb(0 0 0 / 0.35)); }
+.intro-r::after { left: 50%; background: linear-gradient(270deg, transparent, rgb(0 0 0 / 0.35)); }
+.intro-logo { position: absolute; left: 50%; top: 50%; width: min(78vw, 680px); aspect-ratio: 1600 / 908; transform: translate(-50%, -50%); }
+.intro-logo img { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; }
+.intro-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.intro.is-live .intro-still { visibility: hidden; }
 
 /* Changement de page : le contenu apparaît en fondu, discrètement */
-.motion.seal-done main { animation: pageIn 0.6s var(--ease) both; }
+.motion.page-in main { animation: pageIn 0.6s var(--ease) both; }
 @keyframes pageIn { from { opacity: 0; transform: translateY(10px); } }

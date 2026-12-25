@@ -37,7 +37,8 @@ const ok = (c, l) => { if (c) pass++; else fail++; console.log(`${c ? "✔" : "�
 const browser = await chromium.launch({ executablePath: process.env.CHROME || "/usr/bin/google-chrome", args: ["--no-sandbox"] });
 /* Le sceau d'ouverture ne s'affiche qu'une fois par visite : on le considère déjà vu, sauf dans son propre test */
 const _newContext = browser.newContext.bind(browser);
-browser.newContext = async (opts = {}) => { const { seal, ...o } = opts; const c = await _newContext(o); if (!seal) await c.addInitScript(() => { try { sessionStorage.setItem("hm-seal", "skip"); } catch {} }); return c; };
+// Par défaut, l'onglet est considéré comme déjà visité (pas d'ouverture) ; { intro: true } = onglet neuf
+browser.newContext = async (opts = {}) => { const { intro, ...o } = opts; const c = await _newContext(o); if (!intro) await c.addInitScript(() => { try { sessionStorage.setItem("mh_intro_seen_v1", "1"); } catch {} }); return c; };
 
 const PAGES = ["/", "/expertises/droit-des-societes/", "/expertises/contrats-droit-commercial/", "/expertises/contentieux-commercial/", "/expertises/arbitrage-mediation/",
   "/actualites/", ...fs.readdirSync("content/actualites").filter((f) => f.endsWith(".md")).map((f) => `/actualites/${f.replace(".md", "")}/`),
@@ -138,34 +139,79 @@ for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
   ok(!/Cabinet HM/.test(html) && /Cabinet <b>MANSOURI<\/b> Avocat/.test(html), "Nom : Cabinet MANSOURI Avocat partout");
 }
 
-// ── 2 ter. Sceau d'ouverture : une fois par visite ──
+// ── 2 ter. Ouverture : ≈ 1 s, une seule fois par onglet, seulement si l'on arrive sur l'accueil, jamais bloquante ──
 {
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, seal: true });
+  const VIS = (p) => p.evaluate(() => { const h = document.querySelector("[data-intro]"); return !!h && getComputedStyle(h).display !== "none"; });
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, intro: true });
   const page = await ctx.newPage();
-  await page.goto(BASE + "/", { waitUntil: "commit" }); await page.waitForTimeout(400);
-  ok(await page.locator(".splash").isVisible(), "Ouverture : logo sur rideau vert à l'arrivée sur le site");
-  await page.waitForTimeout(4900);
-  ok((await page.locator("[data-seal]").count()) === 0, "Ouverture : retirée après ≈ 4,3 s, le site est utilisable");
-  await page.reload({ waitUntil: "commit" }); await page.waitForTimeout(400);
-  ok(await page.locator(".splash").isVisible(), "Ouverture : rejouée à chaque rechargement de l'accueil");
-  await page.goto(BASE + "/actualites/", { waitUntil: "load" }); await page.waitForTimeout(200);
-  ok(!(await page.locator(".splash").isVisible()), "Ouverture : réservée à l'accueil (pas sur les autres pages)");
-  {
-    const html = fs.readFileSync(path.join(DIST, "index.html"), "utf8");
-    ok(["voile", "hm", "typographie", "laurier"].every((n) => fs.existsSync(path.join(DIST, "splash", n + ".webp"))) && fs.existsSync(path.join(DIST, "js/splash.js")), "Ouverture 3D : 4 calques (voile, HM, typographie, laurier) + moteur WebGL");
-  }
+  const t0 = Date.now();
+  await page.goto(BASE + "/", { waitUntil: "commit" });
+  await page.waitForSelector("html.intro-on [data-intro]", { timeout: 3000 });
+  ok(await VIS(page), "Ouverture : logo visible dès l'arrivée sur l'accueil (onglet neuf)");
+  const st = await page.evaluate(() => { const h = document.querySelector("[data-intro]"); return { pe: getComputedStyle(h).pointerEvents, aria: h.getAttribute("aria-hidden") }; });
+  ok(st.pe === "none" && st.aria === "true", "Ouverture décorative : aria-hidden, ne capte aucun clic");
+  await page.waitForFunction(() => !document.querySelector("[data-intro]"), null, { timeout: 4000 });
+  const gone = await page.evaluate(() => performance.now());
+  ok(gone < 2600, `Ouverture : retirée d'elle-même (accueil découvert à ${Math.round(gone)} ms après le début de la navigation)`);
+  ok((await page.evaluate(() => document.documentElement.classList.contains("intro-on"))) === false, "Ouverture : plus aucune trace après la fin");
+  await page.reload({ waitUntil: "load" });
+  ok(!(await VIS(page)), "Ouverture : jamais rejouée au rechargement");
+  await page.goto(BASE + "/actualites/", { waitUntil: "load" });
+  await page.goBack({ waitUntil: "load" });
+  ok(!(await VIS(page)), "Ouverture : jamais rejouée au retour à l'accueil (historique)");
+  await page.click(".brand"); await page.waitForLoadState("load");
+  ok(!(await VIS(page)), "Ouverture : jamais rejouée par un clic sur le logo");
   await ctx.close();
-  const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 800 }, seal: true, reducedMotion: "reduce" });
-  const p2 = await ctx2.newPage();
+  // arrivée sur une page interne : la visite est marquée, l'accueil ensuite n'a pas d'ouverture
+  const c2 = await browser.newContext({ viewport: { width: 1280, height: 800 }, intro: true });
+  const p2 = await c2.newPage();
+  await p2.goto(BASE + "/actualites/", { waitUntil: "load" });
+  ok((await p2.evaluate(() => sessionStorage.getItem("mh_intro_seen_v1"))) === "1" && !(await VIS(p2)), "Arrivée sur une page interne : visite marquée, pas d'ouverture");
   await p2.goto(BASE + "/", { waitUntil: "load" });
-  ok(!(await p2.locator(".splash").isVisible()), "Ouverture : jamais affiché si l'utilisateur demande moins de mouvement");
-  await ctx2.close();
-  const ctx3 = await browser.newContext({ viewport: { width: 1280, height: 800 }, seal: true });
-  const p3 = await ctx3.newPage();
-  await p3.goto(BASE + "/", { waitUntil: "commit" }); await p3.waitForTimeout(300);
-  await p3.mouse.click(640, 400); await p3.waitForTimeout(100);
-  ok((await p3.locator("[data-seal]").count()) === 0, "Ouverture : un clic le passe immédiatement");
-  await ctx3.close();
+  ok(!(await VIS(p2)), "Puis accueil : pas d'ouverture");
+  await c2.close();
+  // mouvement réduit
+  const c3 = await browser.newContext({ viewport: { width: 1280, height: 800 }, intro: true, reducedMotion: "reduce" });
+  const p3 = await c3.newPage();
+  await p3.goto(BASE + "/", { waitUntil: "load" });
+  ok(!(await VIS(p3)), "Ouverture : jamais si l'utilisateur demande moins de mouvement");
+  await c3.close();
+  // interruption : un clic retire l'ouverture immédiatement ET atteint le site
+  const c4 = await browser.newContext({ viewport: { width: 1280, height: 800 }, intro: true });
+  const p4 = await c4.newPage();
+  await p4.goto(BASE + "/", { waitUntil: "commit" });
+  await p4.waitForSelector("[data-intro]");
+  await p4.keyboard.press("Tab");
+  ok((await p4.locator("[data-intro]").count()) === 0 && (await p4.evaluate(() => document.activeElement && document.activeElement !== document.body)), "Interruption clavier : ouverture retirée, la touche Tab atteint bien le site");
+  await c4.close();
+  const c5 = await browser.newContext({ viewport: { width: 390, height: 844 }, intro: true });
+  const p5 = await c5.newPage();
+  await p5.goto(BASE + "/", { waitUntil: "commit" });
+  await p5.waitForSelector("[data-intro]");
+  await p5.mouse.wheel(0, 400); await p5.waitForTimeout(60);
+  ok((await p5.locator("[data-intro]").count()) === 0, "Interruption (défilement, mobile) : ouverture retirée immédiatement");
+  await c5.close();
+  // stockage indisponible : site direct
+  const c6 = await browser.newContext({ viewport: { width: 1280, height: 800 }, intro: true });
+  await c6.addInitScript(() => { Object.defineProperty(window, "sessionStorage", { get() { throw new Error("bloqué"); } }); });
+  const p6 = await c6.newPage();
+  await p6.goto(BASE + "/", { waitUntil: "load" });
+  ok(!(await VIS(p6)), "Stockage indisponible : le site s'affiche directement");
+  await c6.close();
+  // ressources de l'animation en échec : site direct
+  const c7 = await browser.newContext({ viewport: { width: 1280, height: 800 }, intro: true });
+  await c7.route("**/splash/tige.webp", (r) => r.abort());
+  const p7 = await c7.newPage();
+  await p7.goto(BASE + "/", { waitUntil: "load" }); await p7.waitForTimeout(150);
+  ok((await p7.locator("[data-intro]").count()) === 0, "Ressource de l'animation en échec : le site s'affiche directement");
+  await c7.close();
+  // sans JavaScript : contenu visible, aucune ouverture
+  const c8 = await browser.newContext({ viewport: { width: 1280, height: 800 }, intro: true, javaScriptEnabled: false });
+  const p8 = await c8.newPage();
+  await p8.goto(BASE + "/", { waitUntil: "load" });
+  ok(!(await VIS(p8)) && (await p8.locator("h1").isVisible()), "Sans JavaScript : contenu visible, pas d'ouverture");
+  await c8.close();
+  ok(["voile", "hm", "typographie", "laurier", "tige", "feuilles"].every((n) => fs.existsSync(path.join(DIST, "splash", n + ".webp"))) && !fs.readFileSync(path.join(DIST, "js/intro.js"), "utf8").includes("__LAURIER__ */ null"), "Ouverture : calques du logo, tige et feuilles découpées, données du laurier injectées");
 }
 
 // ── 2 quater. En-tête : jamais sur deux lignes, quelle que soit la largeur ──
