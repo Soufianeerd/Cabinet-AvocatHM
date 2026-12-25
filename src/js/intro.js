@@ -1,6 +1,6 @@
 /**
  * ============================================================
- *  OUVERTURE DU SITE (≈ 1 s, une seule fois par onglet, seulement si l'on arrive sur l'accueil)
+ *  OUVERTURE DU SITE (≈ 2,4 s, une seule fois par onglet, seulement si l'on arrive sur l'accueil)
  * ============================================================
  *  La décision est prise AVANT l'affichage par le petit script du <head> (partials.mjs) :
  *  sessionStorage « mh_intro_seen_v1 » est posé dès la première page vue, quelle qu'elle soit ;
@@ -18,10 +18,11 @@
  *    - la tige est redessinée en fines tranches posées le long de la courbe (épaisseur et dorure d'origine) ;
  *    - chaque feuille reste attachée à son point de la tige, suit la tangente locale, et sa pointe fléchit
  *      avec un léger retard proportionnel à la distance à la base. Aucune rotation de groupe, aucun rebond.
- *  Superposition (bureau, ms) : 0–100 amorce · 100–250 pointe · 250–450 vague · dès 320 ouverture des
- *  panneaux · 450–850 détachement et sortie à droite · 1000 accueil découvert (mobile : × 0,9).
+ *  Superposition (bureau, ms) : 0–240 amorce · 240–600 pointe · 600–1080 vague · dès 770 ouverture des
+ *  panneaux · 1080–2040 détachement et sortie à droite, avec une traînée qui s'estompe · 2400 accueil
+ *  découvert (mobile : × 0,875).
  *  Non bloquant : aria-hidden, pointer-events:none ; un clic, toucher, défilement ou touche le retire
- *  immédiatement sans annuler l'action. Garde-fou de suppression à 1,2 s.
+ *  immédiatement sans annuler l'action. Garde-fou de suppression 0,9 s après la fin prévue.
  * ============================================================
  */
 (() => {
@@ -32,7 +33,8 @@
 
   const DATA = /*__LAURIER__*/ null;
   const mobile = Math.min(innerWidth, innerHeight) < 700;
-  const SPEED = mobile ? 0.9 : 1;              // mobile : 900 ms au total
+  // Durée : ≈ 2,4 s sur ordinateur, ≈ 2,1 s sur mobile (toutes les étapes sont étirées dans la même proportion)
+  const SPEED = mobile ? 2.1 : 2.4;
   const TOTAL = 1000 * SPEED;
   let done = false, raf = 0, guard = 0;
   const y0scroll = scrollY;
@@ -55,7 +57,7 @@
   addEventListener("pageshow", (e) => { if (e.persisted) finish(); });
   // Contrôle image par image réservé aux tests (window.__INTRO_MANUAL__ posé par le banc d'essai)
   const MANUAL = !!window.__INTRO_MANUAL__;
-  if (!MANUAL) guard = setTimeout(finish, 1200);   // garde-fou absolu
+  if (!MANUAL) guard = setTimeout(finish, TOTAL + 900);   // garde-fou absolu
 
   if (!DATA) { finish(); return; }
   const load = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => res(i)); i.onerror = rej; i.src = src; });
@@ -158,20 +160,9 @@
     if (MANUAL) { let prevT = 0; window.__introSeek = (t) => { render(t, Math.max(1, Math.min(50, t - prevT))); prevT = t; }; return; }
     raf = requestAnimationFrame(draw);
 
-    function render(t, dt) {
-      // panneaux : ouverture au centre dès 320 ms (mobile 288), finie à 1000 (mobile 900)
-      const o0 = 320 * SPEED, o1 = TOTAL;
-      const ou = Math.min(1, Math.max(0, (t - o0) / (o1 - o0)));
-      const open = ou < 0.5 ? 4 * ou * ou * ou : 1 - Math.pow(-2 * ou + 2, 3) / 2;
-      panels[0].style.transform = `translate3d(${-open * vw * 0.52}px,0,0)`;
-      panels[1].style.transform = `translate3d(${open * vw * 0.52}px,0,0)`;
-      host.style.setProperty("--edge", Math.min(1, ou * 6).toFixed(3));
-
-      const q = at(t);
-      curve(q);
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.imageSmoothingQuality = "high";
+    function drawLaurel(t, alpha, update, dt) {
+      curve(at(t));
+      ctx.globalAlpha = alpha;
       // tige : tranches de 3 px posées le long de la courbe
       for (let u = 0; u < TW; u += DU) {
         const [x, y, a] = frame(u / DATA.L);
@@ -185,7 +176,7 @@
         const [x, y, a] = frame(l.s);
         const target = l.axis + (a - l.stem);
         if (l.lag === null) l.lag = target;
-        l.lag += (target - l.lag) * (1 - Math.exp(-dt / l.tau));
+        if (update) l.lag += (target - l.lag) * (1 - Math.exp(-dt / l.tau));
         const bend = Math.max(-0.5, Math.min(0.5, l.lag - target)) * 0.75;
         const c = Math.cos(target), s = Math.sin(target);
         ctx.setTransform(A * c, A * s, -A * s, A * c, E + A * x, F + A * y);
@@ -200,6 +191,30 @@
           ctx.translate(sw, 0);
         }
       }
+      ctx.globalAlpha = 1;
+    }
+
+    function render(t, dt) {
+      // panneaux : ouverture au centre à partir de 32 % de la durée, finie à la fin
+      const o0 = 320 * SPEED, o1 = TOTAL;
+      const ou = Math.min(1, Math.max(0, (t - o0) / (o1 - o0)));
+      const open = ou < 0.5 ? 4 * ou * ou * ou : 1 - Math.pow(-2 * ou + 2, 3) / 2;
+      panels[0].style.transform = `translate3d(${-open * vw * 0.52}px,0,0)`;
+      panels[1].style.transform = `translate3d(${open * vw * 0.52}px,0,0)`;
+      host.style.setProperty("--edge", Math.min(1, ou * 6).toFixed(3));
+
+      // Traînée : l'image précédente n'est pas effacée d'un coup, elle s'estompe (≈ 0,12 s),
+      // ce qui laisse un sillage doré derrière la branche quand elle accélère vers la droite
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.fillStyle = `rgba(0,0,0,${(1 - Math.exp(-dt / 120)).toFixed(3)})`;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.globalCompositeOperation = "source-over";
+      ctx.imageSmoothingQuality = "high";
+      // Positions intermédiaires (à opacité réduite) entre deux images : la traînée est continue, sans paliers
+      const prevT = Math.max(0, t - dt);
+      for (const f of [1 / 3, 2 / 3]) drawLaurel(prevT + (t - prevT) * f, 0.4, false, dt);
+      drawLaurel(t, 1, true, dt);
       if (!host.classList.contains("is-live")) host.classList.add("is-live");   // le canvas remplace le laurier fixe
     }
   }

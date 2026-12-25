@@ -150,9 +150,9 @@ for (const vp of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
   ok(await VIS(page), "Ouverture : logo visible dès l'arrivée sur l'accueil (onglet neuf)");
   const st = await page.evaluate(() => { const h = document.querySelector("[data-intro]"); return { pe: getComputedStyle(h).pointerEvents, aria: h.getAttribute("aria-hidden") }; });
   ok(st.pe === "none" && st.aria === "true", "Ouverture décorative : aria-hidden, ne capte aucun clic");
-  await page.waitForFunction(() => !document.querySelector("[data-intro]"), null, { timeout: 4000 });
+  await page.waitForFunction(() => !document.querySelector("[data-intro]"), null, { timeout: 6000 });
   const gone = await page.evaluate(() => performance.now());
-  ok(gone < 2600, `Ouverture : retirée d'elle-même (accueil découvert à ${Math.round(gone)} ms après le début de la navigation)`);
+  ok(gone < 3600, `Ouverture : retirée d'elle-même (accueil découvert à ${Math.round(gone)} ms après le début de la navigation)`);
   ok((await page.evaluate(() => document.documentElement.classList.contains("intro-on"))) === false, "Ouverture : plus aucune trace après la fin");
   await page.reload({ waitUntil: "load" });
   ok(!(await VIS(page)), "Ouverture : jamais rejouée au rechargement");
