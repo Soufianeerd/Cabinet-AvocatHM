@@ -30,7 +30,10 @@
    Toutes les animations sont coupées si l'utilisateur a demandé
    « réduire les animations » dans son système : le contenu reste complet.
    ============================================================ */
-(() => {
+/* Pendant l'ouverture de l'accueil (≈ 2 s), le thread principal est laissé à l'animation : les effets du site
+   (défilement doux, révélations, formulaire…) s'initialisent juste après, ou dès la première interaction.
+   Le contenu, lui, est déjà affiché et utilisable. */
+const boot = () => {
   "use strict";
 
   /* ---------- 0. RÉGLAGES COMMUNS ---------- */
@@ -548,4 +551,6 @@
       first("objet").focus();
     });
   }
-})();
+};
+if (document.documentElement.classList.contains("intro-on")) addEventListener("intro:done", boot, { once: true });
+else boot();

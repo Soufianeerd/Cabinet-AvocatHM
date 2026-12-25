@@ -48,6 +48,7 @@
     removeEventListener("scroll", onScroll, true);
     root.classList.remove("intro-on");
     host.remove();
+    dispatchEvent(new Event("intro:done"));   // main.js initialise alors les effets du site
   };
   const onScroll = () => { if (Math.abs(scrollY - y0scroll) > 2) finish(); };
   // Toute interaction retire l'ouverture tout de suite ; l'action elle-même n'est jamais annulée
@@ -70,13 +71,15 @@
   function start(tige, atlas) {
     const canvas = host.querySelector("canvas");
     const panels = host.querySelectorAll("[data-panel]");
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext("2d", { alpha: true, desynchronized: true });
     if (!ctx) return finish();
-    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const dpr = Math.min(devicePixelRatio || 1, mobile ? 1.5 : 2);   // assez net, sans surcharger les téléphones
     const vw = innerWidth, vh = innerHeight;
     canvas.width = Math.round(vw * dpr); canvas.height = Math.round(vh * dpr);
-    // Même cadre que le logo HTML : largeur min(78vw, 680px), centré
-    const logoW = Math.min(vw * 0.78, 680), k = logoW / DATA.w;
+    // Même cadre que le logo HTML (07-motion.css) : la largeur s'adapte à l'écran ET à sa hauteur
+    // (portrait : 90 % de la largeur ; paysage bas, ex. téléphone couché : limité par la hauteur)
+    const portrait = vh >= vw;
+    const logoW = Math.min(vw * (portrait ? 0.9 : 0.78), 680, vh * 1.09), k = logoW / DATA.w;
     const ox = (vw - logoW) / 2, oy = (vh - DATA.h * k) / 2;
     const A = dpr * k, E = dpr * ox, F = dpr * oy;
 
@@ -145,9 +148,10 @@
 
     /* ---- feuilles : retard de la pointe (souplesse) ---- */
     const leaves = DATA.leaves.map((l) => ({ ...l, lag: null, tau: 22 + l.w * 0.12 }));
-    const STRIPS = 6;
-    const half = DATA.half, TW = tige.naturalWidth, DU = 3;
+    const STRIPS = 4;
+    const half = DATA.half, TW = tige.naturalWidth, DU = 5;
 
+    const boxes = [];   // zones (px du canvas) occupées par la branche aux dernières images
     let t0 = 0, last = 0;
     const draw = (now) => {
       if (done) return;
@@ -162,8 +166,14 @@
 
     function drawLaurel(t, alpha, update, dt) {
       curve(at(t));
+      if (update) {
+        let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity;
+        for (let i = 0; i < N; i += 4) { a = Math.min(a, X[i]); c = Math.max(c, X[i]); b = Math.min(b, Y[i]); d = Math.max(d, Y[i]); }
+        const m = 150;   // portée des feuilles autour de la tige (px du logo)
+        boxes.push([Math.max(0, E + A * (a - m)), Math.max(0, F + A * (b - m)), Math.min(canvas.width, E + A * (c + m)), Math.min(canvas.height, F + A * (d + m))]);
+      }
       ctx.globalAlpha = alpha;
-      // tige : tranches de 3 px posées le long de la courbe
+      // tige : tranches de 5 px posées le long de la courbe
       for (let u = 0; u < TW; u += DU) {
         const [x, y, a] = frame(u / DATA.L);
         const c = Math.cos(a), s = Math.sin(a);
@@ -205,15 +215,19 @@
 
       // Traînée : l'image précédente n'est pas effacée d'un coup, elle s'estompe (≈ 0,12 s),
       // ce qui laisse un sillage doré derrière la branche quand elle accélère vers la droite
+      // (seule la zone parcourue par la branche pendant les ~0,5 dernières secondes est traitée)
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.globalCompositeOperation = "destination-out";
       ctx.fillStyle = `rgba(0,0,0,${(1 - Math.exp(-dt / 120)).toFixed(3)})`;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const b of boxes) { x0 = Math.min(x0, b[0]); y0 = Math.min(y0, b[1]); x1 = Math.max(x1, b[2]); y1 = Math.max(y1, b[3]); }
+      if (x1 > x0) ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+      if (boxes.length > 30) boxes.shift();
       ctx.globalCompositeOperation = "source-over";
       ctx.imageSmoothingQuality = "high";
-      // Positions intermédiaires (à opacité réduite) entre deux images : la traînée est continue, sans paliers
-      const prevT = Math.max(0, t - dt);
-      for (const f of [1 / 3, 2 / 3]) drawLaurel(prevT + (t - prevT) * f, 0.4, false, dt);
+      // Une position intermédiaire (opacité réduite) seulement quand la branche file vite vers la sortie :
+      // la traînée reste continue sans doubler le travail pendant le reste de l'animation
+      if (!mobile && t > 0.45 * TOTAL) drawLaurel(t - dt / 2, 0.45, false, dt);
       drawLaurel(t, 1, true, dt);
       if (!host.classList.contains("is-live")) host.classList.add("is-live");   // le canvas remplace le laurier fixe
     }
